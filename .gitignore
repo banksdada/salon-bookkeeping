@@ -40,3 +40,4 @@ db.sqlite3
 .env.production
 .env.staging
 .worktrees/
+docs/superpowers/
