@@ -1,6 +1,6 @@
 from rest_framework import viewsets, permissions
-from apps.salon.models import Appointment, Client, Service
-from apps.salon.serializers import AppointmentSerializer, ClientSerializer, ServiceSerializer
+from apps.salon.models import Appointment, Client, Service, Transaction
+from apps.salon.serializers import AppointmentSerializer, ClientSerializer, ServiceSerializer, TransactionSerializer
 
 
 class AppointmentViewSet(viewsets.ModelViewSet):
@@ -34,3 +34,16 @@ class ServiceViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(tenant_id=self.request.META.get('HTTP_X_TENANT_ID'))
+
+
+class TransactionViewSet(viewsets.ModelViewSet):
+    serializer_class = TransactionSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        tenant_id = self.request.META.get('HTTP_X_TENANT_ID')
+        return Transaction.objects.filter(tenant__id=tenant_id)
+
+    def perform_create(self, serializer):
+        tenant_id = self.request.META.get('HTTP_X_TENANT_ID')
+        serializer.save(tenant_id=tenant_id)
