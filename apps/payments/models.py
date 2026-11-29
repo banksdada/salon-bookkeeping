@@ -1,5 +1,6 @@
 from django.db import models
 from apps.core.models import TenantModel
+from apps.tenants.models import Tenant
 
 
 class PricingTier(models.Model):
@@ -94,3 +95,31 @@ class SubscriptionUsage(TenantModel):
     class Meta:
         ordering = ['-year_month']
         unique_together = ('tenant', 'year_month')
+
+
+class WebhookEvent(models.Model):
+    """Audit log and idempotency guard for processed Stripe events."""
+
+    event_id = models.CharField(max_length=255, unique=True)
+    event_type = models.CharField(max_length=100)
+    tenant = models.ForeignKey(
+        Tenant,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='webhook_events',
+    )
+    payload = models.JSONField(default=dict)
+    status = models.CharField(
+        max_length=20,
+        choices=[('processed', 'Processed'), ('failed', 'Failed')],
+        default='processed',
+    )
+    error = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.event_type} ({self.event_id})'
+
+    class Meta:
+        ordering = ['-created_at']

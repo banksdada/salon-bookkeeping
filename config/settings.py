@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import urlparse, unquote
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -23,6 +24,7 @@ INSTALLED_APPS = [
     "apps.frontend",
     "apps.salon",
     "apps.payments",
+    "apps.reporting",
 ]
 
 MIDDLEWARE = [
@@ -56,9 +58,22 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Database: PostgreSQL in production, SQLite in development
-if os.getenv("DB_HOST"):
-    # Production: PostgreSQL
+# Database: Coolify injects DATABASE_URL; compose uses DB_* variables; dev uses SQLite
+database_url = os.getenv("DATABASE_URL")
+if database_url:
+    parsed = urlparse(database_url)
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(parsed.path.lstrip("/")),
+            "USER": unquote(parsed.username or ""),
+            "PASSWORD": unquote(parsed.password or ""),
+            "HOST": parsed.hostname or "localhost",
+            "PORT": str(parsed.port or "5432"),
+            "CONN_MAX_AGE": 600,
+        }
+    }
+elif os.getenv("DB_HOST"):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",

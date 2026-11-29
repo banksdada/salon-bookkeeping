@@ -7,4 +7,5 @@ psycopg2-binary==2.9.9
 python-decouple==3.8
 pytest==7.4.0
 pytest-django==4.5.2
-setuptools
+setuptools==69.0.0
+APScheduler==3.10.4

@@ -1,28 +1,37 @@
-from django.views.generic import ListView, CreateView, UpdateView
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.urls import reverse_lazy
-from apps.core.mixins import TenantMixin
-from .models import PaymentMethod
-from .forms import PaymentMethodForm
-import stripe
 from django.conf import settings
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.urls import reverse_lazy
+from django.views.generic import ListView, CreateView, UpdateView, TemplateView
+
+import stripe
+
+from apps.frontend.utils import TenantMixin
+from apps.payments.forms import PaymentMethodForm
+from apps.payments.models import (
+    Invoice, PaymentMethod, SubscriptionUsage, TenantSubscription,
+)
+from apps.salon.models import Transaction
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
 
-class PaymentMethodListView(LoginRequiredMixin, TenantMixin, ListView):
-    """List all payment methods for a tenant."""
+class PaymentMethodListView(TenantMixin, ListView):
+    """List all payment methods for the signed-in tenant."""
+
     model = PaymentMethod
     template_name = 'authenticated/payments/list.html'
     context_object_name = 'payment_methods'
     paginate_by = 10
 
     def get_queryset(self):
-        return PaymentMethod.objects.filter(tenant=self.request.tenant)
+        return PaymentMethod.objects.filter(
+            tenant=self.request.user.profile.tenant
+        ).order_by('-is_default', '-created_at')
 
 
-class PaymentMethodCreateView(LoginRequiredMixin, TenantMixin, CreateView):
-    """Add a new payment method via Stripe SetupIntent."""
+class PaymentMethodCreateView(TenantMixin, CreateView):
+    """Add a card after the client confirms a Stripe SetupIntent."""
+
     model = PaymentMethod
     form_class = PaymentMethodForm
     template_name = 'authenticated/payments/create.html'
@@ -30,46 +39,76 @@ class PaymentMethodCreateView(LoginRequiredMixin, TenantMixin, CreateView):
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        # In a real implementation, the view would process
-        # SetupIntent confirmation results here
         kwargs['stripe_payment_method_id'] = self.request.POST.get('stripe_payment_method_id')
         kwargs['card_last_four'] = self.request.POST.get('card_last_four')
         kwargs['card_brand'] = self.request.POST.get('card_brand')
         return kwargs
 
     def form_valid(self, form):
-        form.instance.tenant = self.request.tenant
+        form.instance.tenant = self.request.user.profile.tenant
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        # Create a SetupIntent for client-side card capture
-        try:
-            setup_intent = stripe.SetupIntent.create(
-                usage='off_session',
-                customer=self.request.tenant.subscription.stripe_customer_id,
-            )
-            context['client_secret'] = setup_intent.client_secret
-        except (AttributeError, stripe.error.StripeError):
-            context['client_secret'] = None
+        if context is None:
+            return None
+
+        context['client_secret'] = None
+        subscription = TenantSubscription.objects.filter(
+            tenant=self.request.user.profile.tenant
+        ).first()
+        if subscription and subscription.stripe_customer_id:
+            try:
+                setup_intent = stripe.SetupIntent.create(
+                    usage='off_session',
+                    customer=subscription.stripe_customer_id,
+                )
+                context['client_secret'] = setup_intent.client_secret
+            except stripe.error.StripeError:
+                context['client_secret'] = None
         return context
 
 
-class PaymentMethodUpdateView(LoginRequiredMixin, TenantMixin, UpdateView):
-    """Update payment method (e.g., set as default)."""
+class PaymentMethodUpdateView(TenantMixin, UpdateView):
+    """Change a saved card's details, including the default flag."""
+
     model = PaymentMethod
     form_class = PaymentMethodForm
     template_name = 'authenticated/payments/update.html'
     success_url = reverse_lazy('payments:method-list')
 
     def get_queryset(self):
-        return PaymentMethod.objects.filter(tenant=self.request.tenant)
+        return PaymentMethod.objects.filter(tenant=self.request.user.profile.tenant)
 
     def form_valid(self, form):
-        # If marking as default, unmark others
         if form.cleaned_data.get('is_default'):
             PaymentMethod.objects.filter(
-                tenant=self.request.tenant,
-                is_default=True
+                tenant=self.request.user.profile.tenant,
+                is_default=True,
             ).exclude(pk=self.object.pk).update(is_default=False)
         return super().form_valid(form)
+
+
+class SubscriptionAdminView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
+    """Staff-only view of billing status across every tenant."""
+
+    template_name = 'authenticated/admin/subscriptions.html'
+
+    def test_func(self):
+        return self.request.user.is_staff
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['subscriptions'] = TenantSubscription.objects.select_related(
+            'tenant', 'pricing_tier'
+        ).order_by('-created_at')
+        context['invoices'] = Invoice.objects.select_related('tenant').order_by(
+            '-created_at'
+        )[:50]
+        context['refunds'] = Transaction.objects.filter(
+            transaction_type='REFUND'
+        ).select_related('tenant').order_by('-date')[:50]
+        context['usage'] = SubscriptionUsage.objects.select_related(
+            'tenant', 'pricing_tier'
+        ).order_by('-year_month')[:50]
+        return context

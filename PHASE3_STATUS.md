@@ -1,81 +1,58 @@
 # Phase 3 Implementation Status
 
-**Last Updated:** 2026-11-29 21:24 UTC  
-**Progress:** 11/21 tasks complete (52%)  
+**Last Updated:** 2026-11-29 22:05 UTC  
+**Progress:** 21/21 tasks complete (100%)  
 **Branch:** master  
-**Next Session:** Resume Task 12 (Webhook Handlers)
+**Tests:** 66 passing (`python -m pytest -q`)
 
 ---
 
 ## Summary
 
-### ✅ Frontend (5/7 tasks)
-- App setup, base templates, transaction views, expense tracking, settings, full test suite
-- **Status:** Production-ready, 10/10 tests passing
+### ✅ Frontend (7/7 tasks)
+- App setup, base templates, transaction views, expense tracking, settings, styling, full test suite
+- Signup flow at `/auth/signup/` creates tenant, user, profile, trial subscription and HMRC defaults
 
-### ✅ Payments (4/7 tasks)  
-- Models (5), Stripe client, subscription signup, payment method management
-- **Status:** 7/7 tests passing, SetupIntent integration complete
-- **Next:** Task 12 - Webhook handlers (10+ events, idempotent processing)
+### ✅ Payments (7/7 tasks)
+- Five billing models, Stripe client, subscription at signup, payment method management
+- Webhook handling: 17 idempotent event handlers with `WebhookEvent` dedup log
+- Staff-only subscription admin at `/api/payments/admin/subscriptions/`
 
-### ⏳ Reporting (0/7 tasks)
-- Not yet started (depends on Payments foundation)
-
----
-
-## Latest Commits
-
-| Task | Commit | Files | Tests |
-|------|--------|-------|-------|
-| Task 11 | f0e181b | forms.py, views.py | 7/7 ✅ |
-| Task 10 | eaed2b0 | utils.py | 6/6 ✅ |
-| Task 9 | 9d29521 | utils.py, webhooks.py | 5/5 ✅ |
-| Task 8 | 1c71c22 | models.py | 5/5 ✅ |
+### ✅ Reporting (7/7 tasks)
+- Six materialized summary models
+- `BatchReportProcessor` with atomic, re-runnable aggregation
+- `python manage.py batch_reports` (one-off) and `--schedule` (nightly 02:00 UTC via APScheduler)
+- Six tenant-scoped report views with `?format=json` chart endpoints
 
 ---
 
-## Ready for Task 12
+## Coolify deployment
 
-**Webhook Handlers** — Implement full event processing for Stripe webhooks
+`deploy/entrypoint.sh` waits for PostgreSQL, creates the configured database if
+it is missing (`manage.py ensure_database`), runs migrations and collectstatic,
+then starts gunicorn. This resolves `FATAL: database "..." does not exist`
+caused by a stale `POSTGRES_DB` name on an existing volume. See the
+"Database connection errors" section of `DEPLOYMENT.md`.
 
-**Key Requirements:**
-- Idempotent processing (use event ID as dedup key)
-- 10+ event handlers (subscription.updated, payment_succeeded, payment_failed, etc.)
-- Multi-tenant isolation verification
-- Error logging & admin alerts
-- Comprehensive test coverage
-
-**Reference:** See `/docs/superpowers/plans/2026-11-29-phase3-implementation.md` Task 12 brief
+Requirements pin `setuptools==69.0.0` because gunicorn 20.1.0 imports
+`pkg_resources`, which newer setuptools releases removed.
 
 ---
 
-## Running Tests
+## Running tests
 
 ```bash
-# Payment tests (what works now)
-python manage.py test apps.payments -v 2
-
-# Full test suite
-python manage.py test -v 2
+python -m pytest -q
+python manage.py test -v 1
 ```
 
-Expected: 7/7 payment tests passing
+## Building reports
 
----
+```bash
+python manage.py batch_reports                    # all active tenants, once
+python manage.py batch_reports --tenant-id 1      # one tenant
+python manage.py batch_reports --schedule         # nightly service at 02:00 UTC
+```
 
-## Full Handover Document
-
-For detailed context, architecture notes, and checklist: See `/docs/superpowers/PHASE3_HANDOVER.md` (workspace, not committed)
-
-## Deferred Findings
-
-From frontend review (non-blocking):
-- Pagination UI missing in list templates (logic works)
-- Form validation test coverage incomplete
-
-Schedule these for a refinement pass after Phase 3 ships.
-
----
-
-**Next:** Task 12 - Webhook Handlers  
-**Timeline:** 2-3 weeks total (Phase 3 Frontend + Core Payments live week 1, Reporting week 2-3)
+In Coolify, run the nightly scheduler as a separate long-running command, not
+inside the web container (otherwise every gunicorn worker starts a scheduler).

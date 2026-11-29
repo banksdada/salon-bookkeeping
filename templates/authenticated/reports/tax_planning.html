@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Tax Planning{% endblock %}
+{% block content %}
+<h2>Tax Planning</h2>
+<p>Total set aside: <strong>£{{ total_set_aside }}</strong> &middot; Settled: <strong>£{{ settled }}</strong></p>
+<table class="table">
+    <thead>
+        <tr><th>Month</th><th>Net profit</th><th>Rate</th><th>Set aside</th><th>Settled</th></tr>
+    </thead>
+    <tbody>
+        {% for row in trackers %}
+        <tr>
+            <td>{{ row.year_month }}</td>
+            <td>£{{ row.net_profit }}</td>
+            <td>{{ row.tax_rate|floatformat:2 }}</td>
+            <td>£{{ row.tax_set_aside }}</td>
+            <td>{% if row.is_settled %}Yes{% else %}No{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No tax data yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

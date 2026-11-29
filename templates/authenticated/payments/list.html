@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Payment Methods{% endblock %}
+{% block content %}
+<div class="row mb-3">
+    <div class="col">
+        <h2>Payment Methods</h2>
+    </div>
+    <div class="col text-end">
+        <a href="{% url 'payments:method-create' %}" class="btn btn-primary">Add Card</a>
+    </div>
+</div>
+{% if payment_methods %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Card</th>
+            <th>Default</th>
+            <th>Added</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for method in payment_methods %}
+        <tr>
+            <td>{{ method.card_brand|title }} ****{{ method.card_last_four }}</td>
+            <td>{% if method.is_default %}Yes{% else %}No{% endif %}</td>
+            <td>{{ method.created_at|date:"d M Y" }}</td>
+            <td><a href="{% url 'payments:method-update' method.pk %}">Edit</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No saved cards yet.</p>
+{% endif %}
+{% endblock %}

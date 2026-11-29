@@ -1,5 +1,6 @@
 import pytest
 from apps.salon.models import HMRCCategory
+from apps.salon.utils import create_default_hmrc_categories
 from apps.tenants.models import Tenant
 
 
@@ -39,9 +40,9 @@ def test_hmrc_category_unique_per_tenant(tenant):
 
 @pytest.mark.django_db
 def test_hmrc_category_defaults(db):
-    """Test that defaults are populated"""
+    """New tenants get the standard HMRC categories via the signup helper."""
     tenant = Tenant.objects.create(name="Test Tenant", slug="test-tenant")
-    # After migration, defaults should be created
+    create_default_hmrc_categories(tenant)
     assert HMRCCategory.objects.filter(tenant=tenant).count() == 10
     expected_names = [
         'Materials', 'Travel', 'Training', 'Insurance', 'Equipment',

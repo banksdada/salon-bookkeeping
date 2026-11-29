@@ -201,6 +201,39 @@ curl http://localhost:8000/api/transactions/ \
 
 Returns 200 if database connected and tenant authenticated.
 
+## Phase 3 endpoints
+
+### Authentication
+- `GET /auth/signup/` — signup form; `POST` creates tenant, profile, 14-day trial and HMRC defaults
+- `GET /accounts/login/` — login form
+
+### Payments
+- `GET /api/payments/methods/` — list saved cards
+- `GET|POST /api/payments/methods/add/` — add a card via Stripe SetupIntent
+- `GET|POST /api/payments/methods/<id>/edit/` — edit a card or set it as default
+- `POST /api/payments/webhook/` — Stripe webhook (signature verified, idempotent)
+- `GET /api/payments/admin/subscriptions/` — staff-only billing overview
+
+Point the Stripe webhook at `https://<domain>/api/payments/webhook/` and set
+`STRIPE_WEBHOOK_SECRET` in Coolify to the signing secret shown by Stripe.
+
+### Reports
+- `GET /reports/` — reports dashboard
+- `GET /reports/profit-loss/` — 12-month profit and loss
+- `GET /reports/margins/` — service margins
+- `GET /reports/tax-planning/` — HMRC tax set-aside
+- `GET /reports/cash-flow/` — daily and weekly cash flow
+- `GET /reports/performance/` — performance metrics
+- Append `?format=json` to any report view for its chart data payload
+
+Reports are pre-computed. Run the batch job as a separate Coolify command or
+scheduled task; without it the report pages stay empty:
+
+```bash
+python manage.py batch_reports                    # rebuild all active tenants
+python manage.py batch_reports --schedule         # nightly service at 02:00 UTC
+```
+
 ## Scaling
 
 For production:
@@ -227,6 +260,37 @@ docker exec <container> python manage.py collectstatic --clear --noinput
 - Check DB_HOST, DB_USER, DB_PASSWORD in environment
 - Verify PostgreSQL container is running: `docker ps | grep postgres`
 - Test connection: `docker exec <container> python manage.py dbshell`
+
+### "FATAL: database \"...\" does not exist" / deployment degraded DB
+
+This is a database-name mismatch, not an application crash. Coolify generates a
+random `POSTGRES_DB` name (for example `cujdndr7sqmdwwdsxg17fmzp`), but a
+PostgreSQL volume that already contains data skips initialization, so that
+generated database is never created. Every health check then asks for the
+missing name and Coolify marks the deployment degraded.
+
+The container now runs `deploy/entrypoint.sh`, which waits for PostgreSQL,
+creates the configured database if it is missing (via `manage.py ensure_database`),
+runs migrations and static collection, then starts gunicorn. This requires the
+database user to hold the `CREATEDB` privilege (Coolify's generated superuser
+normally does).
+
+To inspect and fix a deployment already in this state, without destroying data:
+
+```bash
+# 1. List the databases that actually exist in the volume
+docker exec <postgres-container> psql -U <db-user> -d postgres -c '\l'
+
+# 2a. Preferred: point Coolify's DATABASE_URL / DB_NAME at an existing database
+#    (Application → Environment). The internal container port is 8000.
+
+# 2b. Or create the missing database, keeping the generated name:
+docker exec <postgres-container> psql -U <db-user> -d postgres \
+  -c 'CREATE DATABASE "cujdndr7sqmdwwdsxg17fmzp";'
+```
+
+Do **not** delete the PostgreSQL volume to fix this — it holds the existing
+books. If the user lacks `CREATEDB`, use step 2a instead of 2b.
 
 ### Stripe integration not working
 - Verify webhook secret in .env

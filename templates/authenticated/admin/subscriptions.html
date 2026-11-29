@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Subscription Admin{% endblock %}
+{% block content %}
+<h2>Subscription Admin</h2>
+
+<h3 class="h5 mt-4">Subscriptions</h3>
+<table class="table table-sm">
+    <thead>
+        <tr><th>Tenant</th><th>Tier</th><th>Status</th><th>Trial ends</th><th>Next period</th></tr>
+    </thead>
+    <tbody>
+        {% for subscription in subscriptions %}
+        <tr>
+            <td>{{ subscription.tenant.name }}</td>
+            <td>{{ subscription.pricing_tier.name }}</td>
+            <td>{{ subscription.status }}</td>
+            <td>{{ subscription.trial_ends_at|date:"d M Y"|default:"—" }}</td>
+            <td>{{ subscription.current_period_end|date:"d M Y"|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No subscriptions.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3 class="h5 mt-4">Recent invoices</h3>
+<table class="table table-sm">
+    <thead><tr><th>Tenant</th><th>Invoice</th><th>Amount</th><th>Status</th><th>Paid</th></tr></thead>
+    <tbody>
+        {% for invoice in invoices %}
+        <tr>
+            <td>{{ invoice.tenant.name }}</td>
+            <td>{{ invoice.stripe_invoice_id }}</td>
+            <td>£{{ invoice.amount }}</td>
+            <td>{{ invoice.status }}</td>
+            <td>{{ invoice.paid_at|date:"d M Y"|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No invoices.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3 class="h5 mt-4">Refunds</h3>
+<table class="table table-sm">
+    <thead><tr><th>Tenant</th><th>Date</th><th>Description</th><th>Amount</th></tr></thead>
+    <tbody>
+        {% for refund in refunds %}
+        <tr>
+            <td>{{ refund.tenant.name }}</td>
+            <td>{{ refund.date }}</td>
+            <td>{{ refund.description }}</td>
+            <td>£{{ refund.amount }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No refunds.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3 class="h5 mt-4">Usage</h3>
+<table class="table table-sm">
+    <thead><tr><th>Tenant</th><th>Month</th><th>Tier</th><th>Transactions</th><th>Reports</th></tr></thead>
+    <tbody>
+        {% for item in usage %}
+        <tr>
+            <td>{{ item.tenant.name }}</td>
+            <td>{{ item.year_month }}</td>
+            <td>{{ item.pricing_tier.name }}</td>
+            <td>{{ item.transaction_count }}</td>
+            <td>{{ item.report_downloads }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No usage recorded.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

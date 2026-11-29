@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Cash Flow{% endblock %}
+{% block content %}
+<h2>Cash Flow</h2>
+<h3 class="h5">Weekly</h3>
+<table class="table table-sm">
+    <thead><tr><th>Week beginning</th><th>Income</th><th>Expenses</th><th>Net</th></tr></thead>
+    <tbody>
+        {% for row in weekly %}
+        <tr>
+            <td>{{ row.week_start }}</td><td>£{{ row.gross_income }}</td>
+            <td>£{{ row.total_expenses }}</td><td>£{{ row.net_cash_flow }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No weekly data.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+<h3 class="h5 mt-4">Daily</h3>
+<table class="table table-sm">
+    <thead><tr><th>Date</th><th>Income</th><th>Expenses</th><th>Net</th></tr></thead>
+    <tbody>
+        {% for row in daily %}
+        <tr>
+            <td>{{ row.date }}</td><td>£{{ row.gross_income }}</td>
+            <td>£{{ row.total_expenses }}</td><td>£{{ row.net_cash_flow }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No daily data.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

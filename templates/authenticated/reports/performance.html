@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Performance{% endblock %}
+{% block content %}
+<h2>Performance</h2>
+<div class="row mb-4">
+    <div class="col-md-4"><div class="card"><div class="card-body">
+        <h6 class="card-subtitle">Average monthly profit</h6>
+        <p class="h4">£{{ average_profit|floatformat:2 }}</p>
+    </div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body">
+        <h6 class="card-subtitle">Month-on-month growth</h6>
+        <p class="h4">{{ growth|floatformat:1 }}%</p>
+    </div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body">
+        <h6 class="card-subtitle">Best month</h6>
+        <p class="h4">{% if best_month %}{{ best_month.year_month }}{% else %}—{% endif %}</p>
+    </div></div></div>
+</div>
+<table class="table table-sm">
+    <thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Net</th></tr></thead>
+    <tbody>
+        {% for row in summaries %}
+        <tr><td>{{ row.year_month }}</td><td>£{{ row.gross_income }}</td>
+            <td>£{{ row.total_expenses }}</td><td>£{{ row.net_profit }}</td></tr>
+        {% empty %}
+        <tr><td colspan="4">No performance data yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

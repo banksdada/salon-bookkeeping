@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Margins{% endblock %}
+{% block content %}
+<h2>Service Margins{% if year_month %} — {{ year_month }}{% endif %}</h2>
+<table class="table">
+    <thead>
+        <tr><th>Service</th><th>Revenue</th><th>Cost of goods</th><th>Margin</th></tr>
+    </thead>
+    <tbody>
+        {% for row in margins %}
+        <tr>
+            <td>{{ row.service_name }}</td>
+            <td>£{{ row.gross_revenue }}</td>
+            <td>£{{ row.cost_of_goods }}</td>
+            <td>{{ row.margin_percentage|floatformat:1 }}%</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No margin data yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

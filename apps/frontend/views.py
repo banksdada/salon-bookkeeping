@@ -1,12 +1,23 @@
-from django.views.generic import TemplateView, ListView, CreateView, UpdateView
+from datetime import timedelta
+from uuid import uuid4
+
+import stripe
+from django.contrib.auth import login
+from django.shortcuts import redirect
+from django.utils import timezone
+from django.views.generic import TemplateView, ListView, CreateView, UpdateView, FormView
 from django.http import HttpResponseForbidden
 from django.urls import reverse_lazy
 from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist
 from apps.frontend.utils import TenantMixin
-from apps.frontend.forms import TransactionForm, ExpenseForm
+from apps.frontend.forms import SignupForm, TransactionForm, ExpenseForm
 from apps.core.models import Profile
+from apps.payments.models import PricingTier, TenantSubscription
+from apps.payments.utils import create_subscription_on_signup
 from apps.salon.models import Transaction, Expense, HMRCCategory
+from apps.salon.utils import create_default_hmrc_categories
+from apps.tenants.models import Tenant
 
 
 class DashboardView(TenantMixin, TemplateView):
@@ -112,3 +123,47 @@ class AccountUpdateView(TenantMixin, UpdateView):
 
     def get_object(self):
         return self.request.user
+
+
+class SignupView(FormView):
+    """Create a tenant, user, profile and 14-day trial subscription together."""
+
+    template_name = 'registration/signup.html'
+    form_class = SignupForm
+    success_url = reverse_lazy('frontend:dashboard')
+
+    def form_valid(self, form):
+        email = form.cleaned_data['email']
+        tenant = Tenant.objects.create(
+            name=form.cleaned_data['salon_name'],
+            slug=f"{email.split('@')[0]}-{uuid4().hex[:8]}",
+        )
+        user = User.objects.create_user(
+            username=email,
+            email=email,
+            password=form.cleaned_data['password'],
+        )
+        Profile.objects.create(user=user, tenant=tenant)
+        tier, _ = PricingTier.objects.get_or_create(
+            name='Starter',
+            defaults={
+                'price_per_month': 15.00,
+                'stripe_product_id': 'prod_starter_default',
+                'stripe_price_id': 'price_starter_default',
+            },
+        )
+
+        try:
+            create_subscription_on_signup(tenant, email, tier.name)
+        except stripe.error.StripeError:
+            TenantSubscription.objects.create(
+                tenant=tenant,
+                pricing_tier=tier,
+                stripe_customer_id=f'cus_local_{uuid4().hex}',
+                status='trialing',
+                trial_ends_at=timezone.now() + timedelta(days=14),
+            )
+
+        create_default_hmrc_categories(tenant)
+        login(self.request, user)
+        return super().form_valid(form)

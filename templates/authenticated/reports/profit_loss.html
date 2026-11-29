@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Profit &amp; Loss{% endblock %}
+{% block content %}
+<h2>Profit &amp; Loss</h2>
+<table class="table">
+    <thead>
+        <tr><th>Month</th><th>Income</th><th>Expenses</th><th>Net profit</th><th>Tax estimate</th></tr>
+    </thead>
+    <tbody>
+        {% for month in months %}
+        <tr>
+            <td>{{ month.year_month }}</td>
+            <td>£{{ month.gross_income }}</td>
+            <td>£{{ month.total_expenses }}</td>
+            <td>£{{ month.net_profit }}</td>
+            <td>£{{ month.tax_estimate }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No monthly summaries yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

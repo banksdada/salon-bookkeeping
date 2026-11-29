@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Add Payment Method{% endblock %}
+{% block content %}
+<h2>Add Payment Method</h2>
+<form method="post">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endfor %}
+    <input type="hidden" name="stripe_payment_method_id" id="stripe_payment_method_id">
+    <input type="hidden" name="card_last_four" id="card_last_four">
+    <input type="hidden" name="card_brand" id="card_brand">
+    <div class="mb-3">
+        <label for="card-element" class="form-label">Card details</label>
+        <div id="card-element" class="form-control" data-client-secret="{{ client_secret|default:'' }}"></div>
+    </div>
+    <div class="form-check mb-3">
+        {{ form.is_default }}
+        <label class="form-check-label" for="{{ form.is_default.id_for_label }}">Set as default</label>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Card</button>
+    <a href="{% url 'payments:method-list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
