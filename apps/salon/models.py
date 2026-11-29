@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-from apps.core.models import TenantModel
+from apps.core.models import TenantModel, TenantManager, TenantQuerySet
 
 
 class AppointmentStatus(models.TextChoices):
@@ -62,3 +62,47 @@ class Appointment(TenantModel):
         if self.service:
             return self.start_time + timedelta(minutes=self.service.duration_minutes)
         return None
+
+
+class TransactionType(models.TextChoices):
+    INCOME = 'INCOME', 'Income'
+    EXPENSE = 'EXPENSE', 'Expense'
+    DEPOSIT = 'DEPOSIT', 'Deposit'
+    REFUND = 'REFUND', 'Refund'
+
+
+class TransactionQuerySet(TenantQuerySet):
+    """QuerySet for Transaction that filters out soft-deleted items."""
+    pass  # Soft-delete filtering handled by TransactionManager
+
+
+class TransactionManager(TenantManager):
+    """Manager for Transaction with soft-delete support."""
+    def get_queryset(self):
+        return TransactionQuerySet(self.model, using=self._db).filter(is_deleted=False)
+
+
+class Transaction(TenantModel):
+    beautician = models.ForeignKey(User, on_delete=models.PROTECT)
+    transaction_type = models.CharField(max_length=20, choices=TransactionType.choices)
+    category = models.CharField(max_length=100)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    description = models.CharField(max_length=255, blank=True)
+    date = models.DateField()
+    payment_method = models.CharField(max_length=50, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    is_deleted = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = TransactionManager()
+    all_objects = models.Manager()  # for soft-delete recovery
+
+    class Meta:
+        ordering = ['-date', '-created_at']
+
+    def delete(self, *args, **kwargs):
+        self.is_deleted = True
+        self.save()
+
+    def hard_delete(self, *args, **kwargs):
+        super().delete(*args, **kwargs)
