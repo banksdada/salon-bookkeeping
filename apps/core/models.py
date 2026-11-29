@@ -1,5 +1,6 @@
 from django.db import models
 from django.db.models import QuerySet
+from django.contrib.auth.models import User
 
 class TenantQuerySet(QuerySet):
     """QuerySet that filters by tenant."""
@@ -29,3 +30,24 @@ class TenantModel(models.Model):
 
     class Meta:
         abstract = True
+
+
+class Profile(models.Model):
+    """
+    User profile linking a Django User to a Tenant.
+    Each user belongs to exactly one tenant.
+    """
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+    tenant = models.ForeignKey(
+        'tenants.Tenant',
+        on_delete=models.CASCADE,
+        related_name='profiles'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"{self.user.username} - {self.tenant.name}"
