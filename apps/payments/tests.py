@@ -102,3 +102,17 @@ class PaymentModelTests(TestCase):
         self.assertEqual(subscription.status, 'trialing')
         self.assertIsNotNone(subscription.trial_ends_at)
         self.assertEqual(subscription.tenant, tenant)
+
+    def test_payment_method_addition(self):
+        """Payment method can be added to a tenant."""
+        tenant = Tenant.objects.create()
+        pm = PaymentMethod.objects.create(
+            tenant=tenant,
+            stripe_payment_method_id='pm_test_visa',
+            card_last_four='4242',
+            card_brand='visa',
+            is_default=True,
+        )
+        self.assertEqual(pm.card_last_four, '4242')
+        self.assertTrue(pm.is_default)
+        self.assertEqual(pm.tenant, tenant)
