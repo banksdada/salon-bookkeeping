@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 from apps.core.models import Profile
 from apps.tenants.models import Tenant
 from apps.salon.models import Transaction
+from django.core.exceptions import ObjectDoesNotExist
 
 
 class FrontendViewTests(TestCase):
@@ -114,3 +115,14 @@ class FrontendViewTests(TestCase):
         self.assertIn('500.00', content)
         # Second user should NOT see first user's data (100.00)
         self.assertNotIn('100.00', content)
+
+    def test_dashboard_denies_user_without_profile(self):
+        """Test that users without Profile are denied access."""
+        # Create a user without a Profile
+        user_without_profile = User.objects.create_user(username='noprofile', password='noprofile')
+
+        self.client.login(username='noprofile', password='noprofile')
+        response = self.client.get('/dashboard/')
+
+        # Should get 403 Forbidden, not 500 error
+        self.assertEqual(response.status_code, 403)

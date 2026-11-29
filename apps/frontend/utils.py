@@ -28,16 +28,18 @@ class TenantMixin(LoginRequiredMixin):
 
     def dispatch(self, request, *args, **kwargs):
         """Check if user has a Profile before allowing access."""
-        # First, let LoginRequiredMixin handle authentication
-        response = super().dispatch(request, *args, **kwargs)
+        # Let LoginRequiredMixin handle authentication first
+        if not request.user.is_authenticated:
+            # Let parent handle unauthenticated user (will redirect to login)
+            return super().dispatch(request, *args, **kwargs)
 
-        # If user is now authenticated, verify they have a Profile
-        if request.user.is_authenticated:
-            try:
-                # Verify user has a Profile
-                request.user.profile.tenant
-            except ObjectDoesNotExist:
-                # User has no Profile - deny access with 403
-                return HttpResponseForbidden("User profile not found. Access denied.")
+        # User is authenticated - verify they have a Profile before proceeding
+        try:
+            # Try to access profile - this will raise RelatedObjectDoesNotExist if missing
+            request.user.profile.tenant
+        except ObjectDoesNotExist:
+            # User has no Profile - deny access with 403
+            return HttpResponseForbidden("User profile not found. Access denied.")
 
-        return response
+        # Profile exists, proceed with normal dispatch
+        return super().dispatch(request, *args, **kwargs)
