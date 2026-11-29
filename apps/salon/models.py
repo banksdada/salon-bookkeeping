@@ -93,6 +93,8 @@ class Transaction(TenantModel):
     metadata = models.JSONField(default=dict, blank=True)
     stock_item = models.ForeignKey('StockItem', null=True, blank=True, on_delete=models.PROTECT)
     quantity_used = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    is_deposit = models.BooleanField(default=False)
+    is_no_show = models.BooleanField(default=False)
     is_deleted = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
