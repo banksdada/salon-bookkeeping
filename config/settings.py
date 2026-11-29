@@ -119,3 +119,7 @@ CORS_ALLOWED_ORIGINS = [
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "sk_test_")
 STRIPE_PUBLISHABLE_KEY = os.getenv("STRIPE_PUBLISHABLE_KEY", "pk_test_")
 STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "whsec_")
+
+# Django Authentication
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "frontend:dashboard"
