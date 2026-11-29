@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Social preview source</title>
+<style>
+  @font-face { font-family: Archivo; src: url("../../static/fonts/archivo-latin.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: Geist; src: url("../../static/fonts/geist-latin.woff2") format("woff2"); font-weight: 100 900; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; }
+  .card { position: relative; overflow: hidden; width: 1200px; height: 630px; background: #F8F5F1; color: #1A1417; font-family: Geist, sans-serif; }
+  .photo { position: absolute; right: 0; top: 0; height: 100%; width: 44%; object-fit: cover; object-position: 62% center;
+           -webkit-mask-image: linear-gradient(to right, transparent 0%, black 36%);
+           mask-image: linear-gradient(to right, transparent 0%, black 36%); }
+  .content { position: absolute; inset: 0; padding: 60px 64px; display: flex; flex-direction: column; }
+  .brandline { display: flex; align-items: center; gap: 14px; font-family: Archivo, sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -0.02em; }
+  .brandline img { width: 48px; height: 48px; border-radius: 10px; }
+  h1 { font-family: Archivo, sans-serif; font-weight: 800; letter-spacing: -0.045em; line-height: 1.03; margin: 52px 0 0; max-width: 660px; font-size: 66px; }
+  p { font-size: 23px; line-height: 1.42; max-width: 620px; margin: 22px 0 0; color: #5D5256; }
+  .foot { margin-top: auto; display: inline-flex; align-items: center; align-self: flex-start;
+          background: #C4325B; color: #fff; font-family: Archivo, sans-serif; font-weight: 700; font-size: 21px;
+          padding: 15px 26px; border-radius: 8px; }
+  .place { position: absolute; right: 64px; bottom: 60px; font-size: 17px; color: #5D5256; }
+</style>
+</head>
+<body>
+  <div id="og-card" class="card">
+    <img class="photo" src="../../static/img/login-welcome.jpg" alt="">
+    <div class="content">
+      <div class="brandline"><img src="../../static/img/logo.jpg" alt="">Beauty Booked Up</div>
+      <h1>Your books, finally under control.</h1>
+      <p>Income, expenses, margins and tax set-aside in one calm place built for beauticians.</p>
+      <div class="foot">Start your 14-day trial</div>
+    </div>
+    <div class="place">app.beautybookedup.co.uk</div>
+  </div>
+</body>
+</html>
