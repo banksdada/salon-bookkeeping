@@ -1,5 +1,6 @@
 FROM python:3.11-slim
 
+# Force rebuild - 2026-11-29 19:25
 WORKDIR /app
 
 # Install system dependencies
