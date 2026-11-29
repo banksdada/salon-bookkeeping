@@ -1,4 +1,6 @@
 from django.views.generic import TemplateView
+from django.http import HttpResponseForbidden
+from django.core.exceptions import ObjectDoesNotExist
 from apps.frontend.utils import TenantMixin
 from apps.salon.models import Transaction, HMRCCategory
 
@@ -8,7 +10,16 @@ class DashboardView(TenantMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        tenant = self.request.user.profile.tenant
+
+        # TenantMixin.get_context_data may return None for missing profile
+        if context is None:
+            return None
+
+        try:
+            tenant = self.request.user.profile.tenant
+        except ObjectDoesNotExist:
+            # This should have been caught by dispatch, but as a safeguard
+            return None
 
         # Calculate totals for dashboard
         transactions = Transaction.objects.filter(tenant=tenant)
