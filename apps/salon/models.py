@@ -106,3 +106,29 @@ class Transaction(TenantModel):
 
     def hard_delete(self, *args, **kwargs):
         super().delete(*args, **kwargs)
+
+
+class HMRCCategory(TenantModel):
+    """HMRC-compliant expense categories for tax reporting."""
+    DEFAULTS = [
+        'Materials',
+        'Travel',
+        'Training',
+        'Insurance',
+        'Equipment',
+        'Phone & Internet',
+        'Utilities',
+        'Office Rent',
+        'Professional Fees',
+        'Other'
+    ]
+
+    name = models.CharField(max_length=100)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        unique_together = ('tenant', 'name')
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name

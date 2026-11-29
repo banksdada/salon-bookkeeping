@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from apps.salon.models import Appointment, Client, Service, Transaction
+from apps.salon.models import Appointment, Client, Service, Transaction, HMRCCategory
 
 
 class ClientSerializer(serializers.ModelSerializer):
@@ -39,3 +39,9 @@ class TransactionSerializer(serializers.ModelSerializer):
         fields = ['id', 'beautician', 'beautician_name', 'transaction_type', 'category',
                   'amount', 'description', 'date', 'payment_method', 'metadata', 'created_at']
         read_only_fields = ['id', 'created_at', 'beautician_name']
+
+
+class HMRCCategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = HMRCCategory
+        fields = ['id', 'name', 'description']
