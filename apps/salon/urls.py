@@ -1,6 +1,6 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from apps.salon.views import AppointmentViewSet, ClientViewSet, ServiceViewSet, TransactionViewSet, TotalsView, ExportView
+from apps.salon.views import AppointmentViewSet, ClientViewSet, ServiceViewSet, TransactionViewSet, TotalsView, ExportView, HMRCCategoryViewSet
 
 app_name = "salon"
 
@@ -9,6 +9,7 @@ router.register(r"appointments", AppointmentViewSet, basename="appointment")
 router.register(r"clients", ClientViewSet, basename="client")
 router.register(r"services", ServiceViewSet, basename="service")
 router.register(r"transactions", TransactionViewSet, basename="transaction")
+router.register(r"hmrc-categories", HMRCCategoryViewSet, basename="hmrc-category")
 
 urlpatterns = [
     path("", include(router.urls)),

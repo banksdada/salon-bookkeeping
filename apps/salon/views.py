@@ -1,8 +1,8 @@
 from rest_framework import viewsets, permissions, views, status
 from rest_framework.response import Response
 from django.http import HttpResponse
-from apps.salon.models import Appointment, Client, Service, Transaction
-from apps.salon.serializers import AppointmentSerializer, ClientSerializer, ServiceSerializer, TransactionSerializer
+from apps.salon.models import Appointment, Client, Service, Transaction, HMRCCategory
+from apps.salon.serializers import AppointmentSerializer, ClientSerializer, ServiceSerializer, TransactionSerializer, HMRCCategorySerializer
 from apps.salon.services import calculate_totals
 from apps.salon.exports import export_csv
 
@@ -38,6 +38,19 @@ class ServiceViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(tenant_id=self.request.META.get('HTTP_X_TENANT_ID'))
+
+
+class HMRCCategoryViewSet(viewsets.ModelViewSet):
+    serializer_class = HMRCCategorySerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        tenant_id = self.request.META.get('HTTP_X_TENANT_ID')
+        return HMRCCategory.objects.filter(tenant__id=tenant_id)
+
+    def perform_create(self, serializer):
+        tenant_id = self.request.META.get('HTTP_X_TENANT_ID')
+        serializer.save(tenant_id=tenant_id)
 
 
 class TransactionViewSet(viewsets.ModelViewSet):
