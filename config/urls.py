@@ -7,4 +7,6 @@ urlpatterns = [
     path("api/health/", health_check, name="health_check"),
     path("api/", include("apps.salon.urls")),
     path("api/payments/", include("apps.payments.urls")),
+    path("", include("apps.frontend.urls")),
+    path("accounts/", include("django.contrib.auth.urls")),
 ]

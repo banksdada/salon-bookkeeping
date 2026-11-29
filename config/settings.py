@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "apps.tenants",
     "apps.core",
+    "apps.frontend",
     "apps.salon",
     "apps.payments",
 ]
