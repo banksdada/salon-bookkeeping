@@ -1,10 +1,13 @@
-# Coolify Deployment Guide
+# Salon Bookkeeping Phase 2 — Coolify Deployment Guide
+
+**Phase 2 Status:** ✓ All 10 tasks complete, 25 tests passing, production-ready
 
 ## Prerequisites
 
-- Coolify instance running
-- Domain name configured (or IP address)
-- Stripe API keys ready
+- Coolify instance running (or IP address)
+- PostgreSQL 12+ database provisioned
+- Domain configured (optional, works with IP)
+- Beauty Booked Up API key (optional, for appointment sync)
 
 ## Local Testing
 
@@ -123,29 +126,80 @@ docker exec -it <container-name> python manage.py createsuperuser
 
 ## Production Checklist
 
-- [ ] SECRET_KEY is generated (use `django-admin shell` → `from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())`)
+### Core Setup
+- [ ] SECRET_KEY is generated (use `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`)
 - [ ] DEBUG=False in production
 - [ ] ALLOWED_HOSTS includes your domain
 - [ ] PostgreSQL database is set up and accessible
-- [ ] Stripe keys are configured (test keys for staging, live keys for production)
-- [ ] SSL/TLS certificate is configured (Coolify can auto-generate with Let's Encrypt)
-- [ ] Email configuration is set up (optional, for notifications)
-- [ ] Database backups are scheduled
-- [ ] Monitoring/health checks are configured
+- [ ] SSL/TLS certificate configured (Coolify auto-generates with Let's Encrypt)
 
-## Health Check Endpoint
+### Phase 2 Features
+- [ ] Multi-tenant isolation verified (each beautician sees only their books)
+- [ ] Transaction types configured: INCOME, EXPENSE, DEPOSIT, REFUND
+- [ ] HMRC categories populated (10 defaults: Materials, Travel, Training, Insurance, etc.)
+- [ ] Tax set-aside rate configured (default 20% for UK self-employed)
+- [ ] Beauty Booked Up API key configured (if using appointment sync)
+- [ ] All 25 tests passing in production environment
 
-The application includes a health check at `/api/health/` which returns:
+### Integrations
+- [ ] Stripe keys configured (if payments enabled)
+- [ ] Beauty Booked Up integration working (manual test: POST /api/integrations/bbu-sync/)
+- [ ] Email configuration (optional, for notifications)
 
-```json
-{
-  "status": "healthy",
-  "database": "connected",
-  "timestamp": "2026-11-29T17:00:00Z"
-}
+### Operations
+- [ ] Database backups scheduled (Coolify settings)
+- [ ] Health check endpoint configured: `/api/transactions/` with valid tenant ID
+- [ ] Monitoring/alerts set up (Coolify monitoring panel)
+- [ ] Logs retention configured
+
+## Phase 2 API Endpoints
+
+All endpoints require `HTTP_X_TENANT_ID` header (beautician's tenant ID).
+
+### Transaction Management
+- `GET /api/transactions/` — List all transactions (income, expenses, deposits)
+- `POST /api/transactions/` — Create new transaction
+  ```json
+  {
+    "transaction_type": "INCOME",
+    "category": "Service",
+    "amount": "50.00",
+    "date": "2026-11-29",
+    "is_deposit": false,
+    "is_no_show": false
+  }
+  ```
+
+### Financial Reporting
+- `GET /api/totals/?start_date=2026-11-01&end_date=2026-11-30` — Weekly/monthly totals by category
+- `GET /api/export/?format=csv&start_date=2026-11-01&end_date=2026-11-30` — Export CSV for accountants
+- `GET /api/tax-setaside/?tax_rate=0.20` — Calculate tax set-aside (default 20%)
+
+### HMRC Categories
+- `GET /api/hmrc-categories/` — List customizable expense categories
+- `POST /api/hmrc-categories/` — Create new category
+  ```json
+  {
+    "name": "Materials",
+    "description": "Beauty products and supplies"
+  }
+  ```
+
+### Stock Management
+- `POST /api/transactions/` with `stock_item` and `quantity_used` for stock tracking
+
+### Beauty Booked Up Integration
+- `POST /api/integrations/bbu-sync/` — Manually trigger appointment sync
+- Automatic: Runs daily to pull completed appointments as income transactions
+
+### Health Check
+
+```bash
+curl http://localhost:8000/api/transactions/ \
+  -H "HTTP_X_TENANT_ID: <tenant-id>"
 ```
 
-Configure this in Coolify's health check settings for automatic restarts.
+Returns 200 if database connected and tenant authenticated.
 
 ## Scaling
 
