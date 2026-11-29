@@ -1,6 +1,6 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from apps.salon.views import AppointmentViewSet, ClientViewSet, ServiceViewSet, TransactionViewSet, TotalsView, ExportView, HMRCCategoryViewSet
+from apps.salon.views import AppointmentViewSet, ClientViewSet, ServiceViewSet, TransactionViewSet, TotalsView, ExportView, HMRCCategoryViewSet, TaxSetAsideView
 
 app_name = "salon"
 
@@ -15,4 +15,5 @@ urlpatterns = [
     path("", include(router.urls)),
     path("api/totals/", TotalsView.as_view(), name="totals"),
     path("api/export/", ExportView.as_view(), name="export"),
+    path("api/tax-setaside/", TaxSetAsideView.as_view(), name="tax-setaside"),
 ]
