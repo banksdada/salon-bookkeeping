@@ -33,4 +33,9 @@ htmlcov/
 *~
 .vscode/
 db.sqlite3
+*.log
+/media
+/staticfiles
 .superpowers/
+.env.production
+.env.staging
