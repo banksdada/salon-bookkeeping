@@ -111,9 +111,8 @@ a:hover { color: var(--bbu-accent-dark); }
 .table thead th {
   color: var(--bbu-ink-soft);
   font-family: var(--bbu-font-display);
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
+  font-weight: 600;
   border-bottom: 2px solid var(--bbu-accent);
 }
 .table > :not(caption) > * > * { border-bottom-color: var(--bbu-surface); }
@@ -126,9 +125,7 @@ a:hover { color: var(--bbu-accent-dark); }
 
 .card .card-subtitle {
   color: var(--bbu-ink-soft);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: 0.78rem;
+  font-size: 0.9rem;
 }
 
 .alert-danger {
