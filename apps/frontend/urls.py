@@ -5,6 +5,8 @@ from apps.frontend.views import (
     TransactionCreateView,
     ExpenseListView,
     ExpenseCreateView,
+    SettingsView,
+    AccountUpdateView,
 )
 
 app_name = 'frontend'
@@ -15,4 +17,6 @@ urlpatterns = [
     path('transactions/create/', TransactionCreateView.as_view(), name='transaction_create'),
     path('expenses/', ExpenseListView.as_view(), name='expense_list'),
     path('expenses/create/', ExpenseCreateView.as_view(), name='expense_create'),
+    path('settings/', SettingsView.as_view(), name='settings'),
+    path('account/update/', AccountUpdateView.as_view(), name='account_update'),
 ]

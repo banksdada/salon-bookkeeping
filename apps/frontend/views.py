@@ -1,9 +1,11 @@
-from django.views.generic import TemplateView, ListView, CreateView
+from django.views.generic import TemplateView, ListView, CreateView, UpdateView
 from django.http import HttpResponseForbidden
 from django.urls import reverse_lazy
+from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist
 from apps.frontend.utils import TenantMixin
 from apps.frontend.forms import TransactionForm, ExpenseForm
+from apps.core.models import Profile
 from apps.salon.models import Transaction, Expense, HMRCCategory
 
 
@@ -85,3 +87,28 @@ class ExpenseCreateView(TenantMixin, CreateView):
     def form_valid(self, form):
         form.instance.tenant = self.request.user.profile.tenant
         return super().form_valid(form)
+
+
+class SettingsView(TenantMixin, TemplateView):
+    template_name = 'authenticated/settings.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        context['user_email'] = user.email
+        context['user_name'] = user.get_full_name() or user.username
+        try:
+            context['profile'] = user.profile
+        except Profile.DoesNotExist:
+            context['profile'] = None
+        return context
+
+
+class AccountUpdateView(TenantMixin, UpdateView):
+    model = User
+    fields = ['first_name', 'last_name', 'email']
+    template_name = 'authenticated/account_update.html'
+    success_url = reverse_lazy('frontend:settings')
+
+    def get_object(self):
+        return self.request.user
