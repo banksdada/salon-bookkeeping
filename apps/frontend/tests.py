@@ -54,9 +54,9 @@ class FrontendViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         # Check that the response contains financial data
         content = response.content.decode()
-        self.assertIn('Total Income', content)
-        self.assertIn('Total Expenses', content)
-        self.assertIn('Net Profit', content)
+        self.assertIn('Money in', content)
+        self.assertIn('Money out', content)
+        self.assertIn('Net profit', content)
 
     def test_dashboard_uses_tenant_context(self):
         """Test that dashboard provides tenant in context."""

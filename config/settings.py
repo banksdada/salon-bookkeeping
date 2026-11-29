@@ -8,6 +8,15 @@ SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-dev-key-for-testing-only")
 
 DEBUG = os.getenv("DEBUG", "True") == "True"
 
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CSRF_TRUSTED_ORIGINS", "https://app.beautybookedup.co.uk"
+    ).split(",")
+    if origin.strip()
+]
+
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")

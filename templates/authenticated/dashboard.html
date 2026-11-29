@@ -3,67 +3,57 @@
 {% block title %}Dashboard - Beauty Booked Up{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-md-12">
-        <h1>Dashboard</h1>
-        <p>Welcome to Beauty Booked Up Bookkeeping</p>
-    </div>
-</div>
+<div class="dash">
+    <header class="dash-head">
+        <div>
+            <h1>Good to see you, {{ greeting_name }}.</h1>
+            <p>Here's how {{ tenant.name }} is doing.</p>
+        </div>
+        <div class="dash-actions">
+            <a class="btn btn-primary" href="{% url 'frontend:transaction_create' %}">Add a transaction</a>
+            <a class="btn btn-quiet" href="{% url 'frontend:expense_create' %}">Add an expense</a>
+        </div>
+    </header>
 
-<div class="row mt-4">
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Total Income</h5>
-                <p class="card-text">£{{ total_income|floatformat:2 }}</p>
-            </div>
+    <section class="ledger" aria-label="Money summary">
+        <div class="ledger-main">
+            <span class="ledger-label">Net profit</span>
+            <p class="ledger-figure{% if net_profit < 0 %} is-negative{% endif %}">£{{ net_profit|floatformat:2 }}</p>
+            <p class="ledger-note">Across everything you've recorded</p>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Total Expenses</h5>
-                <p class="card-text">£{{ total_expenses|floatformat:2 }}</p>
-            </div>
+        <div class="ledger-side">
+            <div class="ledger-row"><span>Money in</span><strong>£{{ total_income|floatformat:2 }}</strong></div>
+            <div class="ledger-row"><span>Money out</span><strong>£{{ total_expenses|floatformat:2 }}</strong></div>
+            <div class="ledger-row ledger-row--link"><a href="{% url 'reporting:dashboard' %}">See your reports</a></div>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Net Profit</h5>
-                <p class="card-text">£{{ net_profit|floatformat:2 }}</p>
-            </div>
-        </div>
-    </div>
-</div>
+    </section>
 
-<div class="row mt-4">
-    <div class="col-md-12">
-        <h3>Recent Transactions</h3>
+    <section class="activity" aria-labelledby="activity-title">
+        <div class="activity-head">
+            <h2 id="activity-title">Recent activity</h2>
+            <a href="{% url 'frontend:transaction_list' %}">All transactions</a>
+        </div>
         {% if recent_transactions %}
-            <table class="table table-striped">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Category</th>
-                        <th>Amount</th>
-                        <th>Type</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for transaction in recent_transactions %}
-                        <tr>
-                            <td>{{ transaction.date }}</td>
-                            <td>{{ transaction.category }}</td>
-                            <td>£{{ transaction.amount|floatformat:2 }}</td>
-                            <td>{{ transaction.transaction_type }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <ul class="activity-list">
+            {% for transaction in recent_transactions %}
+            <li class="activity-item">
+                <span class="activity-marker activity-marker--{{ transaction.transaction_type|lower }}" aria-hidden="true"></span>
+                <div class="activity-detail">
+                    <span class="activity-category">{{ transaction.category }}</span>
+                    <span class="activity-meta">{{ transaction.date|date:"d M Y" }}</span>
+                    <span class="activity-type">{{ transaction.get_transaction_type_display }}</span>
+                </div>
+                <span class="activity-amount">£{{ transaction.amount|floatformat:2 }}</span>
+            </li>
+            {% endfor %}
+        </ul>
         {% else %}
-            <p>No transactions yet.</p>
+        <div class="empty-state">
+            <h3>Nothing recorded yet</h3>
+            <p>Add your first transaction and it will show up here.</p>
+            <a class="btn btn-primary" href="{% url 'frontend:transaction_create' %}">Add a transaction</a>
+        </div>
         {% endif %}
-    </div>
+    </section>
 </div>
 {% endblock %}

@@ -51,6 +51,9 @@ class DashboardView(TenantMixin, TemplateView):
         context['total_expenses'] = total_expenses
         context['net_profit'] = total_income - total_expenses
         context['recent_transactions'] = transactions[:10]
+        context['greeting_name'] = (
+            self.request.user.first_name or self.request.user.username.split('@')[0]
+        )
 
         return context
 
