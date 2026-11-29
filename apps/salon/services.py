@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
+from decimal import Decimal
 from django.db.models import Q, Sum
-from apps.salon.models import Appointment, AppointmentStatus
+from apps.salon.models import Appointment, AppointmentStatus, Transaction
 
 
 def check_appointment_conflict(tenant, beautician, start_time, duration_minutes, exclude_id=None):
@@ -65,4 +66,33 @@ def calculate_income(tenant, start_date, end_date):
         "total": total,
         "by_beautician": by_beautician,
         "by_service": by_service,
+    }
+
+
+def calculate_totals(tenant, beautician, start_date, end_date):
+    """Calculate income/expense totals by category"""
+    transactions = Transaction.objects.filter(
+        tenant=tenant,
+        beautician=beautician,
+        date__range=[start_date, end_date]
+    )
+
+    income = transactions.filter(transaction_type='INCOME').aggregate(
+        total=Sum('amount')
+    )['total'] or Decimal('0.00')
+
+    expenses = transactions.filter(transaction_type='EXPENSE').aggregate(
+        total=Sum('amount')
+    )['total'] or Decimal('0.00')
+
+    by_category = {}
+    for txn in transactions:
+        sign = 1 if txn.transaction_type == 'INCOME' else -1
+        by_category[txn.category] = by_category.get(txn.category, Decimal('0.00')) + (txn.amount * sign)
+
+    return {
+        'total': income - expenses,
+        'by_category': by_category,
+        'income': income,
+        'expenses': expenses
     }
