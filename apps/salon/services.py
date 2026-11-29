@@ -96,3 +96,16 @@ def calculate_totals(tenant, beautician, start_date, end_date):
         'income': income,
         'expenses': expenses
     }
+
+
+def calculate_tax_setaside(tenant, beautician, start_date, end_date, tax_rate=0.20):
+    """Calculate recommended tax set-aside based on income"""
+    totals = calculate_totals(tenant, beautician, start_date, end_date)
+    income = totals['income']
+
+    return {
+        'gross_income': income,
+        'tax_rate': tax_rate,
+        'recommended_setaside': income * Decimal(str(tax_rate)),
+        'period': f"{start_date} to {end_date}"
+    }
