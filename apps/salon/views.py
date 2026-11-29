@@ -1,8 +1,10 @@
 from rest_framework import viewsets, permissions, views, status
 from rest_framework.response import Response
+from django.http import HttpResponse
 from apps.salon.models import Appointment, Client, Service, Transaction
 from apps.salon.serializers import AppointmentSerializer, ClientSerializer, ServiceSerializer, TransactionSerializer
 from apps.salon.services import calculate_totals
+from apps.salon.exports import export_csv
 
 
 class AppointmentViewSet(viewsets.ModelViewSet):
@@ -74,6 +76,38 @@ class TotalsView(views.APIView):
             beautician = User.objects.get(id=beautician_id)
             totals = calculate_totals(tenant, beautician, start_date, end_date)
             return Response(totals)
+        except (Tenant.DoesNotExist, User.DoesNotExist):
+            return Response(
+                {'error': 'Tenant or Beautician not found'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+
+class ExportView(views.APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        from apps.tenants.models import Tenant
+        from django.contrib.auth.models import User
+
+        tenant_id = request.META.get('HTTP_X_TENANT_ID')
+        beautician_id = request.query_params.get('beautician_id')
+        start_date = request.query_params.get('start_date')
+        end_date = request.query_params.get('end_date')
+
+        if not tenant_id or not beautician_id or not start_date or not end_date:
+            return Response(
+                {'error': 'beautician_id, start_date, and end_date are required'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            tenant = Tenant.objects.get(id=tenant_id)
+            beautician = User.objects.get(id=beautician_id)
+            csv_bytes = export_csv(tenant, beautician, start_date, end_date)
+            response = HttpResponse(csv_bytes, content_type='text/csv')
+            response['Content-Disposition'] = f'attachment; filename="transactions_{start_date}_{end_date}.csv"'
+            return response
         except (Tenant.DoesNotExist, User.DoesNotExist):
             return Response(
                 {'error': 'Tenant or Beautician not found'},
