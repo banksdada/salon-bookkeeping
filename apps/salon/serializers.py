@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from apps.salon.models import Appointment, Client, Service
+from apps.salon.models import Appointment, Client, Service, Transaction
 
 
 class ClientSerializer(serializers.ModelSerializer):
@@ -29,3 +29,13 @@ class AppointmentSerializer(serializers.ModelSerializer):
 
     def get_end_time(self, obj):
         return obj.end_time
+
+
+class TransactionSerializer(serializers.ModelSerializer):
+    beautician_name = serializers.CharField(source='beautician.get_full_name', read_only=True)
+
+    class Meta:
+        model = Transaction
+        fields = ['id', 'beautician', 'beautician_name', 'transaction_type', 'category',
+                  'amount', 'description', 'date', 'payment_method', 'metadata', 'created_at']
+        read_only_fields = ['id', 'created_at', 'beautician_name']
