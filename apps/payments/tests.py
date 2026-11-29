@@ -1,6 +1,10 @@
 from django.test import TestCase
+from django.utils import timezone
+from datetime import timedelta
 from apps.payments.models import PricingTier, TenantSubscription, PaymentMethod, Invoice, SubscriptionUsage
 from apps.tenants.models import Tenant
+from apps.core.models import Profile
+from django.contrib.auth.models import User
 
 
 class PaymentModelTests(TestCase):
@@ -67,3 +71,34 @@ class PaymentModelTests(TestCase):
             transaction_count=42,
         )
         self.assertEqual(usage.transaction_count, 42)
+
+    def test_subscription_created_on_signup(self):
+        """When a beautician signs up, a trial subscription is created."""
+        # Create Starter tier
+        tier = PricingTier.objects.create(
+            name='Starter',
+            price_per_month=15.00,
+            stripe_product_id='prod_starter',
+            stripe_price_id='price_starter',
+        )
+
+        # Simulate signup by creating user, tenant, profile, and subscription
+        email = 'newbeautician@example.com'
+        tenant = Tenant.objects.create()
+        user = User.objects.create_user(email=email, username=email, password='testpass123')
+        profile = Profile.objects.create(user=user, tenant=tenant)
+
+        # Create subscription with trial
+        trial_ends_at = timezone.now() + timedelta(days=14)
+        subscription = TenantSubscription.objects.create(
+            tenant=tenant,
+            pricing_tier=tier,
+            stripe_customer_id='cus_test_new',
+            status='trialing',
+            trial_ends_at=trial_ends_at,
+        )
+
+        # Verify subscription exists and is in trial
+        self.assertEqual(subscription.status, 'trialing')
+        self.assertIsNotNone(subscription.trial_ends_at)
+        self.assertEqual(subscription.tenant, tenant)

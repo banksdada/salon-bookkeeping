@@ -1,5 +1,8 @@
 import stripe
 from django.conf import settings
+from django.utils import timezone
+from datetime import timedelta
+from apps.payments.models import PricingTier, TenantSubscription
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
@@ -23,3 +26,28 @@ def create_subscription_with_trial(customer_id, price_id, trial_days=14):
 def charge_subscription(subscription_id):
     """Trigger immediate charge on a trial subscription."""
     stripe.Subscription.modify(subscription_id, trial_end='now')
+
+
+def create_subscription_on_signup(tenant, email, pricing_tier_name='Starter', trial_days=14):
+    """Create a trial subscription when a user signs up."""
+    # Create Stripe customer
+    stripe_customer_id = create_stripe_customer(tenant, email)
+
+    # Get the pricing tier
+    try:
+        tier = PricingTier.objects.get(name=pricing_tier_name)
+    except PricingTier.DoesNotExist:
+        # Fallback to Starter if tier doesn't exist
+        tier = PricingTier.objects.get(name='Starter')
+
+    # Create subscription with trial
+    trial_ends_at = timezone.now() + timedelta(days=trial_days)
+    subscription = TenantSubscription.objects.create(
+        tenant=tenant,
+        pricing_tier=tier,
+        stripe_customer_id=stripe_customer_id,
+        status='trialing',
+        trial_ends_at=trial_ends_at,
+    )
+
+    return subscription
