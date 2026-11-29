@@ -7,7 +7,7 @@ from apps.salon.models import Transaction
 def sync_appointments_from_bbu(tenant):
     """Pull completed appointments from Beauty Booked Up, create income transactions"""
     # Get BBU API key from tenant metadata
-    api_key = tenant.metadata.get('bbu_api_key') if tenant.metadata else None
+    api_key = getattr(tenant, 'metadata', {}).get('bbu_api_key') if hasattr(tenant, 'metadata') else None
     if not api_key:
         return {'status': 'skipped', 'reason': 'No BBU API key configured'}
 
