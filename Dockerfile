@@ -1,6 +1,6 @@
 FROM python:3.11-slim
 
-# Force rebuild - 2026-11-29 19:25
+# Cache buster - 2026-11-29 19:35:00Z
 WORKDIR /app
 
 # Install system dependencies
@@ -12,8 +12,10 @@ RUN apt-get update && apt-get install -y \
     python3-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Upgrade pip and install build tools
-RUN pip install --no-cache-dir --upgrade pip setuptools wheel
+# Force fresh install of setuptools (required by gunicorn)
+RUN pip install --no-cache-dir --upgrade pip wheel
+RUN pip uninstall setuptools -y || true
+RUN pip install --no-cache-dir --force-reinstall setuptools==69.0.0
 
 # Copy requirements and install
 COPY requirements.txt .
