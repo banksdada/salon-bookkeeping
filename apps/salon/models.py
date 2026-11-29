@@ -91,6 +91,8 @@ class Transaction(TenantModel):
     date = models.DateField()
     payment_method = models.CharField(max_length=50, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
+    stock_item = models.ForeignKey('StockItem', null=True, blank=True, on_delete=models.PROTECT)
+    quantity_used = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     is_deleted = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -132,3 +134,17 @@ class HMRCCategory(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+class StockItem(TenantModel):
+    """Product/material in stock with cost tracking."""
+    name = models.CharField(max_length=255)
+    cost_per_unit = models.DecimalField(max_digits=10, decimal_places=2)
+    quantity_on_hand = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return f"{self.name} ({self.quantity_on_hand})"
