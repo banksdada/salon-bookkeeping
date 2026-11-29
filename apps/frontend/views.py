@@ -3,8 +3,8 @@ from django.http import HttpResponseForbidden
 from django.urls import reverse_lazy
 from django.core.exceptions import ObjectDoesNotExist
 from apps.frontend.utils import TenantMixin
-from apps.frontend.forms import TransactionForm
-from apps.salon.models import Transaction, HMRCCategory
+from apps.frontend.forms import TransactionForm, ExpenseForm
+from apps.salon.models import Transaction, Expense, HMRCCategory
 
 
 class DashboardView(TenantMixin, TemplateView):
@@ -62,4 +62,26 @@ class TransactionCreateView(TenantMixin, CreateView):
     def form_valid(self, form):
         form.instance.tenant = self.request.user.profile.tenant
         form.instance.beautician = self.request.user
+        return super().form_valid(form)
+
+
+class ExpenseListView(TenantMixin, ListView):
+    model = Expense
+    template_name = 'authenticated/expenses/list.html'
+    context_object_name = 'expenses'
+    paginate_by = 25
+
+    def get_queryset(self):
+        tenant = self.request.user.profile.tenant
+        return Expense.objects.filter(tenant=tenant).order_by('-date')
+
+
+class ExpenseCreateView(TenantMixin, CreateView):
+    model = Expense
+    form_class = ExpenseForm
+    template_name = 'authenticated/expenses/create.html'
+    success_url = reverse_lazy('frontend:expense_list')
+
+    def form_valid(self, form):
+        form.instance.tenant = self.request.user.profile.tenant
         return super().form_valid(form)
