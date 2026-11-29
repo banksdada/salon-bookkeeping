@@ -1,7 +1,9 @@
-from django.views.generic import TemplateView
+from django.views.generic import TemplateView, ListView, CreateView
 from django.http import HttpResponseForbidden
+from django.urls import reverse_lazy
 from django.core.exceptions import ObjectDoesNotExist
 from apps.frontend.utils import TenantMixin
+from apps.frontend.forms import TransactionForm
 from apps.salon.models import Transaction, HMRCCategory
 
 
@@ -38,3 +40,26 @@ class DashboardView(TenantMixin, TemplateView):
         context['recent_transactions'] = transactions[:10]
 
         return context
+
+
+class TransactionListView(TenantMixin, ListView):
+    model = Transaction
+    template_name = 'authenticated/transactions/list.html'
+    context_object_name = 'transactions'
+    paginate_by = 25
+
+    def get_queryset(self):
+        tenant = self.request.user.profile.tenant
+        return Transaction.objects.filter(tenant=tenant).order_by('-date')
+
+
+class TransactionCreateView(TenantMixin, CreateView):
+    model = Transaction
+    form_class = TransactionForm
+    template_name = 'authenticated/transactions/create.html'
+    success_url = reverse_lazy('frontend:transaction_list')
+
+    def form_valid(self, form):
+        form.instance.tenant = self.request.user.profile.tenant
+        form.instance.beautician = self.request.user
+        return super().form_valid(form)
