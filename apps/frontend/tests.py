@@ -71,6 +71,8 @@ class FrontendViewTests(TestCase):
         # Create another tenant and transaction
         other_tenant = Tenant.objects.create(name="Other Salon", slug="other-salon")
         other_user = User.objects.create_user(username='other', password='other')
+        # Create profile for other user
+        other_profile = Profile.objects.create(user=other_user, tenant=other_tenant)
 
         # Create transactions for both tenants
         Transaction.objects.create(
@@ -90,10 +92,25 @@ class FrontendViewTests(TestCase):
             date='2026-11-29'
         )
 
+        # Login first user and verify they only see their data
         self.client.login(username='test', password='test')
         response = self.client.get('/dashboard/')
 
         self.assertEqual(response.status_code, 200)
-        # The dashboard should only show 100.00, not 500.00
         content = response.content.decode()
+        # The dashboard should show 100.00 from first user's tenant
         self.assertIn('100.00', content)
+        # The dashboard should NOT show 500.00 from other tenant
+        self.assertNotIn('500.00', content)
+
+        # Logout and login as second user
+        self.client.logout()
+        self.client.login(username='other', password='other')
+        response = self.client.get('/dashboard/')
+
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        # Second user should only see their data (500.00)
+        self.assertIn('500.00', content)
+        # Second user should NOT see first user's data (100.00)
+        self.assertNotIn('100.00', content)
