@@ -56,3 +56,32 @@ class LoginCopyTests(TestCase):
     def test_login_links_to_password_reset(self):
         response = self.client.get('/accounts/login/')
         self.assertContains(response, reverse('password_reset'))
+
+
+class PaymentAndReportCopyTests(TestCase):
+    def setUp(self):
+        self.tenant, self.user = make_account()
+        self.client.force_login(self.user)
+
+    def test_payment_methods_use_plain_button_label(self):
+        response = self.client.get(reverse('payments:method-list'))
+        self.assertContains(response, 'Add a card')
+        self.assertNotContains(response, 'Add Card')
+
+    def test_empty_card_list_explains_why_to_add_one(self):
+        response = self.client.get(reverse('payments:method-list'))
+        self.assertContains(response, 'Add a card to subscribe')
+
+    def test_add_card_page_says_who_stores_the_card(self):
+        response = self.client.get(reverse('payments:method-create'))
+        self.assertContains(response, 'Stripe')
+        self.assertContains(response, "You won't be charged until your trial ends")
+
+    def test_margins_page_explains_cost_of_goods(self):
+        response = self.client.get(reverse('reporting:margins'))
+        self.assertContains(response, 'Cost of goods is the cost of the stock used')
+
+    def test_error_page_offers_a_refresh(self):
+        from django.template.loader import render_to_string
+        html = render_to_string('500.html')
+        self.assertIn('Refresh this page', html)

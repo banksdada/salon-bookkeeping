@@ -6,7 +6,7 @@
         <h2>Payment Methods</h2>
     </div>
     <div class="col text-end">
-        <a href="{% url 'payments:method-create' %}" class="btn btn-primary">Add Card</a>
+        <a href="{% url 'payments:method-create' %}" class="btn btn-primary">Add a card</a>
     </div>
 </div>
 {% if payment_methods %}
@@ -31,6 +31,6 @@
     </tbody>
 </table>
 {% else %}
-<p>No saved cards yet.</p>
+<p>No saved cards yet. Add a card to subscribe and keep making changes after your trial.</p>
 {% endif %}
 {% endblock %}

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Edit Payment Method{% endblock %}
+{% block title %}Edit card{% endblock %}
 {% block content %}
-<h2>Edit Payment Method</h2>
+<h2>Edit card</h2>
 <p>{{ payment_method.card_brand|title }} ****{{ payment_method.card_last_four }}</p>
 <form method="post">
     {% csrf_token %}
@@ -12,7 +12,7 @@
         {{ form.is_default }}
         <label class="form-check-label" for="{{ form.is_default.id_for_label }}">Set as default</label>
     </div>
-    <button type="submit" class="btn btn-primary">Save</button>
+    <button type="submit" class="btn btn-primary">Save changes</button>
     <a href="{% url 'payments:method-list' %}" class="btn btn-secondary">Cancel</a>
 </form>
 {% endblock %}
