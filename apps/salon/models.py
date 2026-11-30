@@ -103,6 +103,8 @@ class TransactionType(models.TextChoices):
     DEPOSIT = 'DEPOSIT', 'Deposit'
     REFUND = 'REFUND', 'Refund'
     DRAWINGS = 'DRAWINGS', "Owner's drawings"
+    TAX_SET_ASIDE = 'TAX_SET_ASIDE', 'Tax set-aside'
+    TAX_PAID_HMRC = 'TAX_PAID_HMRC', 'Tax paid to HMRC'
 
 
 class TransactionQuerySet(TenantQuerySet):
@@ -130,6 +132,7 @@ class Transaction(TenantModel):
     quantity_used = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     is_deposit = models.BooleanField(default=False)
     is_no_show = models.BooleanField(default=False)
+    tax_year = models.CharField(max_length=7, blank=True)  # e.g. 2026-27, tax entries only
     is_deleted = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 

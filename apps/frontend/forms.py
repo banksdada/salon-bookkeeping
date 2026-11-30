@@ -6,6 +6,7 @@ from django.contrib.auth.models import User
 from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 from django.urls import reverse
+from apps.reporting.tax import TAX_TYPES, tax_year_choices, tax_year_for
 from apps.salon.models import Transaction, Expense, HMRCCategory
 from apps.frontend import signup_protection
 from apps.salon.expense_categories import DRAWINGS_CATEGORY, EXPENSE_CATEGORIES, EXPENSE_CATEGORY_CHOICES, OTHER
@@ -122,12 +123,18 @@ class TransactionForm(CategorySuggestionMixin, forms.ModelForm):
         self.fields['category'].required = False
         self.fields['category_note'].required = False
         self.fields['category_note'].label = 'Please describe this expense'
+        self.fields['tax_year'] = forms.ChoiceField(
+            label='Tax year', required=False,
+            choices=[('', 'Worked out from the date')] + tax_year_choices(),
+            widget=forms.Select(attrs={'class': 'form-select'}),
+            help_text='Tax years run from 6 April to 5 April.',
+        )
         self.order_fields(['amount', 'transaction_type', 'expense_category', 'category_note',
-                           'category', 'date', 'description'])
+                           'tax_year', 'category', 'date', 'description'])
 
     class Meta:
         model = Transaction
-        fields = ['amount', 'transaction_type', 'category', 'category_note', 'date', 'description']
+        fields = ['amount', 'transaction_type', 'category', 'category_note', 'tax_year', 'date', 'description']
         help_texts = {
             'amount': 'In pounds, for example 25.00.',
             'transaction_type': 'Choose a type. Income is money in. Deposits and refunds are kept separate from income.',
@@ -158,7 +165,15 @@ class TransactionForm(CategorySuggestionMixin, forms.ModelForm):
         elif kind == TransactionType.DRAWINGS:
             cleaned['category'] = DRAWINGS_CATEGORY
             cleaned['category_note'] = ''
+            cleaned['tax_year'] = ''
+        elif kind in TAX_TYPES:
+            # Tax entries are not income or expenses: no category, just a tax year.
+            if cleaned.get('date') and not cleaned.get('tax_year'):
+                cleaned['tax_year'] = tax_year_for(cleaned['date'])
+            cleaned['category'] = ''
+            cleaned['category_note'] = ''
         else:
+            cleaned['tax_year'] = ''
             if not (cleaned.get('category') or '').strip():
                 self.add_error('category', 'Please give a category.')
             cleaned['category_note'] = ''

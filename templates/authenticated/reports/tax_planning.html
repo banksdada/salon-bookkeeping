@@ -2,12 +2,102 @@
 {% block title %}Tax Planning{% endblock %}
 {% block content %}
 <h2>Tax Planning</h2>
-<p>Total set aside: <strong>£{{ total_set_aside }}</strong> &middot; Settled: <strong>£{{ settled }}</strong></p>
-<table class="table">
-    <thead>
-        <tr><th>Month</th><th>Net profit</th><th>Rate</th><th>Set aside</th><th>Settled</th></tr>
-    </thead>
-    <tbody>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto">
+        <label class="form-label" for="tax-year-select">Tax year</label>
+        <select name="tax_year" id="tax-year-select" class="form-select">
+            {% for value, label in tax_year_choices %}
+            <option value="{{ value }}" {% if value == tax_year %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Show</button></div>
+</form>
+
+<section class="card p-3 mb-4" aria-labelledby="pot-summary">
+    <h3 id="pot-summary" class="h5">Tax pot for {{ tax_year }}</h3>
+    <dl class="row mb-2">
+        <dt class="col-sm-4">Suggested to set aside</dt><dd class="col-sm-8">£{{ summary.suggested }}</dd>
+        <dt class="col-sm-4">Actually set aside so far</dt><dd class="col-sm-8">£{{ summary.set_aside }}</dd>
+        <dt class="col-sm-4">Paid to HMRC so far</dt><dd class="col-sm-8">£{{ summary.paid }}</dd>
+        <dt class="col-sm-4">Still to put aside</dt><dd class="col-sm-8">£{{ summary.still_to_set_aside }}</dd>
+    </dl>
+    <div class="progress" role="progressbar" aria-label="Set aside against suggested"
+         aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" style="width: {{ progress }}%"></div>
+    </div>
+    <p class="small text-muted mt-2 mb-0">£{{ summary.set_aside }} set aside of £{{ summary.suggested }} suggested. Tax entries never change your profit or the suggestion.</p>
+</section>
+
+<section class="mb-4" aria-labelledby="add-pot">
+    <h3 id="add-pot" class="h5">Add to tax pot</h3>
+    <form method="post" action="{% url 'reporting:tax_pot_add' %}" class="form-narrow">
+        {% csrf_token %}
+        {{ pot_form.as_p }}
+        <button type="submit" class="btn btn-primary">Save</button>
+    </form>
+</section>
+
+<section class="mb-4" aria-labelledby="entries">
+    <h3 id="entries" class="h5">Set-aside and HMRC entries for {{ tax_year }}</h3>
+    <table class="table">
+        <thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Note</th><th></th></tr></thead>
+        <tbody>
+        {% for entry in entries %}
+            <tr>
+                <td>{{ entry.date|date:"j M Y" }}</td>
+                <td>{{ entry.get_transaction_type_display }}</td>
+                <td>£{{ entry.amount }}</td>
+                <td>{{ entry.description }}</td>
+                <td class="text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'reporting:tax_entry_edit' entry.pk %}">Edit</a>
+                    <form method="post" action="{% url 'reporting:tax_entry_delete' entry.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">No set-aside or HMRC entries for this tax year yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="mb-4" aria-labelledby="tax-by-month">
+    <h3 id="tax-by-month" class="h5">Tax by month</h3>
+    <table class="table">
+        <thead><tr><th>Month</th><th>Set aside</th><th>Paid to HMRC</th></tr></thead>
+        <tbody>
+        {% for month, totals in months %}
+            <tr><td>{{ month }}</td><td>£{{ totals.set_aside }}</td><td>£{{ totals.paid }}</td></tr>
+        {% empty %}
+            <tr><td colspan="3">No tax entries for this tax year.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="mb-4" aria-labelledby="tax-by-year">
+    <h3 id="tax-by-year" class="h5">Tax by tax year</h3>
+    <table class="table">
+        <thead><tr><th>Tax year</th><th>Set aside</th><th>Paid to HMRC</th></tr></thead>
+        <tbody>
+        {% for year, totals in tax_years %}
+            <tr><td>{{ year }}</td><td>£{{ totals.set_aside }}</td><td>£{{ totals.paid }}</td></tr>
+        {% empty %}
+            <tr><td colspan="3">No tax entries yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section aria-labelledby="suggested-months">
+    <h3 id="suggested-months" class="h5">Suggested by month (from profit)</h3>
+    <table class="table">
+        <thead><tr><th>Month</th><th>Net profit</th><th>Rate</th><th>Set aside</th><th>Settled</th></tr></thead>
+        <tbody>
         {% for row in trackers %}
         <tr>
             <td>{{ row.year_month }}</td>
@@ -19,6 +109,7 @@
         {% empty %}
         <tr><td colspan="5">No tax data yet.</td></tr>
         {% endfor %}
-    </tbody>
-</table>
+        </tbody>
+    </table>
+</section>
 {% endblock %}

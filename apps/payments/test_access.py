@@ -154,16 +154,18 @@ class ActiveAccountTests(TestCase):
 
 
 class DashboardAccessTests(TestCase):
-    def test_dashboard_shows_this_months_tax_set_aside(self):
-        from apps.reporting.models import TaxSetAsideTracker
+    def test_dashboard_shows_the_tax_pot_for_the_current_tax_year(self):
+        from apps.reporting.tax import tax_year_for
         tenant, user = make_account('active')
-        TaxSetAsideTracker.objects.create(
-            tenant=tenant, year_month=timezone.now().strftime('%Y-%m'),
-            net_profit=500, tax_set_aside='123.45',
+        Transaction.objects.create(
+            tenant=tenant, beautician=user, transaction_type='TAX_SET_ASIDE',
+            category='', amount='123.45', date=timezone.now().date(),
+            tax_year=tax_year_for(timezone.now().date()),
         )
         self.client.force_login(user)
         response = self.client.get('/dashboard/')
-        self.assertContains(response, '123.45')
+        self.assertContains(response, 'Tax pot')
+        self.assertContains(response, '£123.45 set aside of')
 
     def test_read_only_account_sees_trial_ended_banner(self):
         tenant, user = make_account('trialing', timezone.now() - timedelta(days=1))

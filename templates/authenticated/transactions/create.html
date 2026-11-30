@@ -25,9 +25,11 @@
     var select = document.getElementById('id_expense_category');
     show('id_expense_category', expense);
     show('id_category_note', expense && select && select.value === 'Other');
-    show('id_category', !expense && !drawings);
+    var tax = kind === 'TAX_SET_ASIDE' || kind === 'TAX_PAID_HMRC';
+    show('id_category', !expense && !drawings && !tax);
+    show('id_tax_year', tax);
     var chips = document.querySelector('.category-chips');
-    if (chips) { chips.hidden = expense || drawings; }
+    if (chips) { chips.hidden = expense || drawings || tax; }
     var help = document.getElementById('drawings-help');
     if (drawings && !help) {
       help = document.createElement('p');

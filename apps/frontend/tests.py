@@ -81,7 +81,7 @@ class FrontendViewTests(TestCase):
             beautician=self.user,
             transaction_type='INCOME',
             category='Services',
-            amount=100.00,
+            amount=130.00,
             date='2026-11-29'
         )
         Transaction.objects.create(
@@ -100,7 +100,7 @@ class FrontendViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         content = response.content.decode()
         # The dashboard should show 100.00 from first user's tenant
-        self.assertIn('100.00', content)
+        self.assertIn('130.00', content)
         # The dashboard should NOT show 500.00 from other tenant
         self.assertNotIn('500.00', content)
 
@@ -114,7 +114,7 @@ class FrontendViewTests(TestCase):
         # Second user should only see their data (500.00)
         self.assertIn('500.00', content)
         # Second user should NOT see first user's data (100.00)
-        self.assertNotIn('100.00', content)
+        self.assertNotIn('130.00', content)
 
     def test_dashboard_denies_user_without_profile(self):
         """Test that users without Profile are denied access."""

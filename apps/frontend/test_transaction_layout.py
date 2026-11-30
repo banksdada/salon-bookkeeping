@@ -19,7 +19,7 @@ class FormLayoutTests(TestCase):
         form = TransactionForm(tenant=self.tenant)
         values = [v for v, _ in form.fields['transaction_type'].choices]
         self.assertNotIn('', values)
-        self.assertEqual(values, ['INCOME', 'EXPENSE', 'DEPOSIT', 'REFUND', 'DRAWINGS'])
+        self.assertEqual(values, ['INCOME', 'EXPENSE', 'DEPOSIT', 'REFUND', 'DRAWINGS', 'TAX_SET_ASIDE', 'TAX_PAID_HMRC'])
 
     def test_create_page_has_no_dash_placeholder_and_uses_narrow_column(self):
         response = self.client.get(reverse('frontend:transaction_create'))

@@ -68,10 +68,10 @@ class DashboardView(TenantMixin, TemplateView):
         context['total_income'] = total_income
         context['total_expenses'] = total_expenses
         context['net_profit'] = total_income - total_expenses
-        from apps.reporting.models import TaxSetAsideTracker
-        tracker = TaxSetAsideTracker.objects.filter(
-            tenant=tenant, year_month=timezone.now().strftime('%Y-%m')).first()
-        context['tax_set_aside_month'] = tracker.tax_set_aside if tracker else 0
+        from apps.reporting.tax import tax_totals, tax_year_for
+        current_year = tax_year_for(timezone.now().date())
+        context['tax_pot_year'] = current_year
+        context['tax_pot'] = tax_totals(tenant, current_year)
         context['recent_transactions'] = transactions[:10]
         context['greeting_name'] = (
             self.request.user.first_name or self.request.user.username.split('@')[0]

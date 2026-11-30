@@ -1,6 +1,19 @@
-from apps.payments.access import FullAccessRequiredMixin
-from django.http import JsonResponse
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views import View
 from django.views.generic import TemplateView
+
+from apps.payments.access import FullAccessRequiredMixin, WriteRequiresAccessMixin
+from apps.reporting.tax import (
+    TAX_TYPES, tax_entries, tax_months, tax_totals, tax_year_choices, tax_year_for,
+    tax_year_summaries,
+)
+from apps.reporting.tax_forms import TaxPotForm
+from apps.salon.models import Transaction
 
 from apps.frontend.utils import TenantMixin
 from apps.reporting.models import (
@@ -118,6 +131,22 @@ class TaxPlanningView(FullAccessRequiredMixin, TenantMixin, ReportJsonMixin, Tem
         context['settled'] = sum(
             (item.tax_set_aside for item in trackers if item.is_settled), 0
         )
+        today = timezone.now().date()
+        valid = [value for value, _ in tax_year_choices(today)]
+        requested = self.request.GET.get('tax_year', '')
+        tax_year = requested if requested in valid else tax_year_for(today)
+        summary = tax_totals(tenant, tax_year)
+        context['tax_year'] = tax_year
+        context['tax_year_choices'] = tax_year_choices(today)
+        context['summary'] = summary
+        context['progress'] = (
+            min(100, int(summary['set_aside'] * 100 / summary['suggested']))
+            if summary['suggested'] else 0
+        )
+        context['entries'] = list(tax_entries(tenant, tax_year))
+        context['months'] = tax_months(tenant, tax_year)
+        context['tax_years'] = tax_year_summaries(tenant)
+        context['pot_form'] = TaxPotForm(initial={'date': today, 'kind': 'SET_ASIDE'})
         return context
 
     def json_data(self, context):
@@ -203,3 +232,56 @@ class PerformanceView(FullAccessRequiredMixin, TenantMixin, ReportJsonMixin, Tem
             'growth_percentage': round(context['growth'], 2),
             'best_month': best.year_month if best else None,
         }
+
+
+def _tax_redirect(tax_year=None):
+    url = reverse('reporting:tax_planning')
+    return redirect(f'{url}?tax_year={tax_year}' if tax_year else url)
+
+
+class TaxPotAddView(LoginRequiredMixin, WriteRequiresAccessMixin, View):
+    def post(self, request):
+        form = TaxPotForm(request.POST)
+        if not form.is_valid():
+            for errors in form.errors.values():
+                messages.error(request, errors[0])
+            return _tax_redirect()
+        txn = form.apply_to(Transaction(tenant=request.user.profile.tenant, beautician=request.user))
+        txn.save()
+        messages.success(request, f'£{txn.amount:.2f} added to your tax pot.')
+        return _tax_redirect(txn.tax_year)
+
+
+def _tax_entry(request, pk):
+    entry = get_object_or_404(
+        Transaction.objects.filter(tenant=request.user.profile.tenant, transaction_type__in=TAX_TYPES),
+        pk=pk,
+    )
+    return entry
+
+
+class TaxEntryEditView(LoginRequiredMixin, WriteRequiresAccessMixin, View):
+    template_name = 'authenticated/reports/tax_entry_form.html'
+
+    def get(self, request, pk):
+        entry = _tax_entry(request, pk)
+        form = TaxPotForm(initial=TaxPotForm.initial_for(entry))
+        return render(request, self.template_name, {'form': form, 'entry': entry})
+
+    def post(self, request, pk):
+        entry = _tax_entry(request, pk)
+        form = TaxPotForm(request.POST)
+        if not form.is_valid():
+            return render(request, self.template_name, {'form': form, 'entry': entry})
+        form.apply_to(entry).save()
+        messages.success(request, 'Tax entry updated.')
+        return _tax_redirect(entry.tax_year)
+
+
+class TaxEntryDeleteView(LoginRequiredMixin, WriteRequiresAccessMixin, View):
+    def post(self, request, pk):
+        entry = _tax_entry(request, pk)
+        year = entry.tax_year
+        entry.delete()  # soft delete
+        messages.success(request, 'Tax entry deleted.')
+        return _tax_redirect(year)
