@@ -8,6 +8,8 @@ from django.utils.safestring import mark_safe
 from django.urls import reverse
 from apps.salon.models import Transaction, Expense, HMRCCategory
 from apps.frontend import signup_protection
+from apps.salon.expense_categories import DRAWINGS_CATEGORY, EXPENSE_CATEGORIES, EXPENSE_CATEGORY_CHOICES, OTHER
+from apps.salon.models import TransactionType
 
 
 class SignupForm(forms.Form):
@@ -103,6 +105,12 @@ class CategorySuggestionMixin:
 
 
 class TransactionForm(CategorySuggestionMixin, forms.ModelForm):
+    expense_category = forms.ChoiceField(
+        label='Expense category', required=False,
+        choices=[('', 'Choose a category')] + EXPENSE_CATEGORY_CHOICES,
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+
     def __init__(self, *args, **kwargs):
         kwargs.setdefault('label_suffix', '')
         super().__init__(*args, **kwargs)
@@ -110,10 +118,16 @@ class TransactionForm(CategorySuggestionMixin, forms.ModelForm):
         field = self.fields['transaction_type']
         field.choices = [choice for choice in field.choices if choice[0]]
         field.initial = None
+        # Requirements depend on the type, so clean() checks them.
+        self.fields['category'].required = False
+        self.fields['category_note'].required = False
+        self.fields['category_note'].label = 'Please describe this expense'
+        self.order_fields(['amount', 'transaction_type', 'expense_category', 'category_note',
+                           'category', 'date', 'description'])
 
     class Meta:
         model = Transaction
-        fields = ['amount', 'transaction_type', 'category', 'date', 'description']
+        fields = ['amount', 'transaction_type', 'category', 'category_note', 'date', 'description']
         help_texts = {
             'amount': 'In pounds, for example 25.00.',
             'transaction_type': 'Choose a type. Income is money in. Deposits and refunds are kept separate from income.',
@@ -124,30 +138,70 @@ class TransactionForm(CategorySuggestionMixin, forms.ModelForm):
             'amount': forms.NumberInput(attrs={'step': '0.01', 'class': 'form-control'}),
             'transaction_type': forms.RadioSelect(attrs={'class': 'type-choice'}),
             'category': forms.TextInput(attrs={'class': 'form-control'}),
+            'category_note': forms.TextInput(attrs={'class': 'form-control'}),
             'date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
             'description': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
         }
 
+    def clean(self):
+        cleaned = super().clean()
+        kind = cleaned.get('transaction_type')
+        if kind == TransactionType.EXPENSE:
+            choice = cleaned.get('expense_category') or ''
+            if choice not in EXPENSE_CATEGORIES:
+                self.add_error('expense_category', 'Choose an expense category.')
+            note = (cleaned.get('category_note') or '').strip()
+            if choice == OTHER and not note:
+                self.add_error('category_note', 'Please describe this expense.')
+            cleaned['category'] = choice
+            cleaned['category_note'] = note if choice == OTHER else ''
+        elif kind == TransactionType.DRAWINGS:
+            cleaned['category'] = DRAWINGS_CATEGORY
+            cleaned['category_note'] = ''
+        else:
+            if not (cleaned.get('category') or '').strip():
+                self.add_error('category', 'Please give a category.')
+            cleaned['category_note'] = ''
+        return cleaned
 
-class ExpenseForm(CategorySuggestionMixin, forms.ModelForm):
-    def __init__(self, *args, **kwargs):
+
+class ExpenseForm(forms.ModelForm):
+    category = forms.ChoiceField(
+        label='Category',
+        choices=[('', 'Choose a category')] + EXPENSE_CATEGORY_CHOICES,
+        widget=forms.Select(attrs={'class': 'form-select'}),
+        help_text='Choose the closest match. Pick Other and describe it if none fit.',
+    )
+
+    def __init__(self, *args, tenant=None, **kwargs):
         kwargs.setdefault('label_suffix', '')
         super().__init__(*args, **kwargs)
+        self.fields['category_note'].required = False
+        self.fields['category_note'].label = 'Please describe this expense'
+        self.order_fields(['amount', 'category', 'category_note', 'date', 'description'])
 
     class Meta:
         model = Expense
-        fields = ['amount', 'category', 'date', 'description']
+        fields = ['amount', 'category', 'category_note', 'date', 'description']
         help_texts = {
             'amount': 'In pounds, for example 25.00.',
-            'category': 'For example: Stock, Rent or Travel.',
             'description': 'Optional. A short note helps when you look back later.',
         }
         widgets = {
             'amount': forms.NumberInput(attrs={'step': '0.01', 'class': 'form-control'}),
-            'category': forms.TextInput(attrs={'class': 'form-control'}),
+            'category_note': forms.TextInput(attrs={'class': 'form-control'}),
             'date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
             'description': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
         }
+
+    def clean(self):
+        cleaned = super().clean()
+        choice = cleaned.get('category') or ''
+        note = (cleaned.get('category_note') or '').strip()
+        if choice == OTHER and not note:
+            self.add_error('category_note', 'Please describe this expense.')
+        cleaned['category_note'] = note if choice == OTHER else ''
+        return cleaned
 
 
 class AccountDeleteForm(forms.Form):

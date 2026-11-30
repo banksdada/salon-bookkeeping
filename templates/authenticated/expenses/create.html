@@ -1,6 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Add Expense</div>
-{% endblock %}
+{% block title %}Add Expense{% endblock %}
 {% block content %}
 <div class="form-narrow">
 <h2>Add Expense</h2>
@@ -10,4 +9,16 @@
     {{ form.as_p }}
     <button type="submit" class="btn btn-primary">Save</button>
 </form>
+</div>
+<script>
+(function () {
+  var select = document.getElementById('id_category');
+  var note = document.getElementById('id_category_note');
+  function sync() {
+    if (note && note.closest('p')) { note.closest('p').hidden = !(select && select.value === 'Other'); }
+  }
+  if (select) { select.addEventListener('change', sync); }
+  sync();
+})();
+</script>
 {% endblock %}

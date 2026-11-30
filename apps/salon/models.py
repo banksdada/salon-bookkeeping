@@ -69,6 +69,7 @@ class TransactionType(models.TextChoices):
     EXPENSE = 'EXPENSE', 'Expense'
     DEPOSIT = 'DEPOSIT', 'Deposit'
     REFUND = 'REFUND', 'Refund'
+    DRAWINGS = 'DRAWINGS', "Owner's drawings"
 
 
 class TransactionQuerySet(TenantQuerySet):
@@ -85,7 +86,8 @@ class TransactionManager(TenantManager):
 class Transaction(TenantModel):
     beautician = models.ForeignKey(User, on_delete=models.PROTECT)
     transaction_type = models.CharField(max_length=20, choices=TransactionType.choices)
-    category = models.CharField(max_length=100)
+    category = models.CharField(max_length=100, blank=True)
+    category_note = models.CharField(max_length=255, blank=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     description = models.CharField(max_length=255, blank=True)
     date = models.DateField()
@@ -155,6 +157,7 @@ class StockItem(TenantModel):
 class Expense(TenantModel):
     """Business expense for the salon (supplies, utilities, etc.)."""
     category = models.CharField(max_length=100)
+    category_note = models.CharField(max_length=255, blank=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     description = models.TextField(blank=True)
     date = models.DateField()

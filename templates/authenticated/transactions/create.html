@@ -9,4 +9,38 @@
     {{ form.as_p }}
     <button type="submit" class="btn btn-primary">Save</button>
 </form>
+</div>
+<script>
+(function () {
+  var DRAWINGS_HELP = "Money you take out for yourself. This isn't a business expense.";
+  function wrap(id) { var el = document.getElementById(id); return el ? el.closest('p') : null; }
+  function show(id, on) { var w = wrap(id); if (w) { w.hidden = !on; } }
+  function sync() {
+    var checked = document.querySelector('input[name="transaction_type"]:checked');
+    var kind = checked ? checked.value : '';
+    var expense = kind === 'EXPENSE';
+    var drawings = kind === 'DRAWINGS';
+    var select = document.getElementById('id_expense_category');
+    show('id_expense_category', expense);
+    show('id_category_note', expense && select && select.value === 'Other');
+    show('id_category', !expense && !drawings);
+    var chips = document.querySelector('.category-chips');
+    if (chips) { chips.hidden = expense || drawings; }
+    var help = document.getElementById('drawings-help');
+    if (drawings && !help) {
+      help = document.createElement('p');
+      help.id = 'drawings-help';
+      help.className = 'text-muted';
+      help.textContent = DRAWINGS_HELP;
+      var typeRow = wrap('id_transaction_type');
+      if (typeRow) { typeRow.parentNode.insertBefore(help, typeRow.nextSibling); }
+    }
+    if (help) { help.hidden = !drawings; }
+  }
+  document.querySelectorAll('input[name="transaction_type"]').forEach(function (r) { r.addEventListener('change', sync); });
+  var select = document.getElementById('id_expense_category');
+  if (select) { select.addEventListener('change', sync); }
+  sync();
+})();
+</script>
 {% endblock %}

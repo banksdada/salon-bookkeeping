@@ -28,12 +28,15 @@ class CategorySuggestionTests(TestCase):
     def test_transaction_category_offers_datalist(self):
         self._check_datalist('frontend:transaction_create')
 
-    def test_expense_category_offers_datalist(self):
-        self._check_datalist('frontend:expense_create')
+    def test_expense_category_is_a_dropdown_of_the_fixed_list(self):
+        response = self.client.get(reverse('frontend:expense_create'))
+        self.assertContains(response, 'name="category"')
+        self.assertContains(response, '<option value="Retail stock">')
+        self.assertNotContains(response, '<datalist')
 
     def test_phone_and_internet_is_escaped(self):
         response = self.client.get(reverse('frontend:expense_create'))
-        self.assertContains(response, '<option value="Phone &amp; Internet">')
+        self.assertContains(response, '<option value="Phone, internet &amp; software">')
 
     def test_free_text_transaction_category_saved(self):
         response = self.client.post(reverse('frontend:transaction_create'), {
@@ -43,12 +46,17 @@ class CategorySuggestionTests(TestCase):
         self.assertTrue(Transaction.objects.filter(
             tenant=self.tenant, category='Bridal Trials').exists())
 
-    def test_free_text_expense_category_saved(self):
+    def test_expense_category_must_come_from_the_list(self):
         response = self.client.post(reverse('frontend:expense_create'), {
             'category': 'Fairy Dust', 'amount': '5', 'date': '2026-11-29', 'description': 'x'})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Expense.objects.filter(tenant=self.tenant, category='Fairy Dust').exists())
+
+    def test_listed_expense_category_saved(self):
+        response = self.client.post(reverse('frontend:expense_create'), {
+            'category': 'Cleaning', 'amount': '5', 'date': '2026-11-29', 'description': 'x'})
         self.assertEqual(response.status_code, 302)
-        self.assertTrue(Expense.objects.filter(
-            tenant=self.tenant, category='Fairy Dust').exists())
+        self.assertTrue(Expense.objects.filter(tenant=self.tenant, category='Cleaning').exists())
 
     def test_only_own_salon_names_suggested(self):
         for name in ('frontend:transaction_create', 'frontend:expense_create'):

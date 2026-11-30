@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import date, timedelta
 from decimal import Decimal
 
-from django.db.models import Sum
+from django.db.models import Count, Sum
 
 from apps.salon.models import Expense, Transaction
 
@@ -32,7 +32,17 @@ def income_expense_totals(tenant, start, end):
     expenses = Expense.objects.filter(
         tenant=tenant, date__range=[start, end]
     ).aggregate(total=Sum('amount'))['total'] or ZERO
+    expenses += Transaction.objects.filter(
+        tenant=tenant, transaction_type='EXPENSE', date__range=[start, end]
+    ).aggregate(total=Sum('amount'))['total'] or ZERO
     return income, expenses
+
+
+def drawings_total(tenant, start, end):
+    """Owner's drawings. Shown separately: never an expense, never reduces profit."""
+    return Transaction.objects.filter(
+        tenant=tenant, transaction_type='DRAWINGS', date__range=[start, end]
+    ).aggregate(total=Sum('amount'))['total'] or ZERO
 
 
 def daily_totals(tenant):
@@ -41,6 +51,8 @@ def daily_totals(tenant):
         totals[tx.date][0] += tx.amount
     for expense in Expense.objects.filter(tenant=tenant):
         totals[expense.date][1] += expense.amount
+    for tx in Transaction.objects.filter(tenant=tenant, transaction_type='EXPENSE'):
+        totals[tx.date][1] += tx.amount
     return dict(totals)
 
 
@@ -77,16 +89,14 @@ def service_margins(tenant, start, end):
 
 
 def expense_categories(tenant, start, end):
-    rows = Expense.objects.filter(tenant=tenant, date__range=[start, end]).values(
-        'category'
-    ).annotate(total=Sum('amount'))
-    counts = {
-        row['category']: Expense.objects.filter(
-            tenant=tenant, date__range=[start, end], category=row['category']
-        ).count()
-        for row in rows
-    }
-    return [
-        (row['category'], row['total'] or ZERO, counts[row['category']])
-        for row in rows
+    totals = defaultdict(lambda: ZERO)
+    counts = defaultdict(int)
+    querysets = [
+        Expense.objects.filter(tenant=tenant, date__range=[start, end]),
+        Transaction.objects.filter(tenant=tenant, transaction_type='EXPENSE', date__range=[start, end]),
     ]
+    for queryset in querysets:
+        for row in queryset.values('category').annotate(total=Sum('amount'), n=Count('id')):
+            totals[row['category']] += row['total'] or ZERO
+            counts[row['category']] += row['n']
+    return [(name, totals[name], counts[name]) for name in totals]

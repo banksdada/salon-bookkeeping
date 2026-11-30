@@ -10,6 +10,7 @@ from apps.assistant.providers import get_model
 from apps.assistant.service import handle_sentence
 from apps.frontend.forms import ExpenseForm, TransactionForm
 from apps.payments.access import WriteRequiresAccessMixin
+from apps.salon.expense_categories import EXPENSE_CATEGORIES, OTHER
 from apps.salon.models import Client, HMRCCategory
 
 # Draft types that save as a Transaction. 'expense' saves as an Expense.
@@ -56,8 +57,12 @@ class AssistantView(LoginRequiredMixin, WriteRequiresAccessMixin, FormView):
                 tenant=tenant)
             context['save_url'] = reverse('frontend:transaction_create')
         elif draft['type'] == 'expense':
+            # Salon category names may not be on the fixed expense list: keep the name in the note.
+            known = draft['category'] in EXPENSE_CATEGORIES
             context['draft_form'] = ExpenseForm(
-                initial={'amount': draft['amount'], 'category': draft['category'],
+                initial={'amount': draft['amount'],
+                         'category': draft['category'] if known else OTHER,
+                         'category_note': '' if known else draft['category'],
                          'date': draft['date'], 'description': draft['description']},
                 tenant=tenant)
             context['save_url'] = reverse('frontend:expense_create')

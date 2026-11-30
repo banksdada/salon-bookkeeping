@@ -87,6 +87,8 @@ def calculate_totals(tenant, beautician, start_date, end_date):
 
     by_category = {}
     for txn in transactions:
+        if txn.transaction_type not in ('INCOME', 'EXPENSE'):
+            continue  # owner's drawings and other types are not business income or expense
         sign = 1 if txn.transaction_type == 'INCOME' else -1
         by_category[txn.category] = by_category.get(txn.category, Decimal('0.00')) + (txn.amount * sign)
 
