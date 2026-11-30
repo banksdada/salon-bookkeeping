@@ -26,17 +26,10 @@ class DashboardView(TenantMixin, TemplateView):
     template_name = 'authenticated/dashboard.html'
 
     def get_context_data(self, **kwargs):
+        # TenantMixin.dispatch already returns 403 for users without a profile,
+        # so the profile and context are always present here.
         context = super().get_context_data(**kwargs)
-
-        # TenantMixin.get_context_data may return None for missing profile
-        if context is None:
-            return None
-
-        try:
-            tenant = self.request.user.profile.tenant
-        except ObjectDoesNotExist:
-            # This should have been caught by dispatch, but as a safeguard
-            return None
+        tenant = context['tenant']
 
         # Calculate totals for dashboard
         transactions = Transaction.objects.filter(tenant=tenant)
