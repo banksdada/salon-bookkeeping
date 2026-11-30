@@ -27,7 +27,7 @@
 1. **Multi-tenant data isolation:** Beautician sees only their own transactions/reports/subscriptions. No cross-tenant leakage (test with fixtures for two tenants in same test).
 2. **Stripe webhook idempotency:** Same webhook fired twice (e.g., network retry) should not create duplicate charges or subscriptions. All handlers check idempotency keys.
 3. **Batch job atomicity:** Nightly job starts/completes cleanly. If job fails midway, next run is not corrupted or duplicated. Test with transaction rollback simulation.
-4. **Trial-to-paid transition:** Beautician on trial gets charged on day 15. First charge succeeds → subscription active. First charge fails → trial continues, email alert sent. Test both paths.
+4. **Trial-to-paid transition:** Beautician on trial gets charged on day 8. First charge succeeds → subscription active. First charge fails → trial continues, email alert sent. Test both paths.
 5. **Reporting data accuracy:** Pre-computed summaries match raw transaction totals. Nightly refresh doesn't skip transactions or double-count. Test with large dataset (1000+ transactions).
 
 ---
@@ -830,7 +830,7 @@ git commit -m "feat: add Stripe configuration and webhook handler stubs"
 
 **Interfaces:**
 - Consumes: SignupView from Phase 1 auth flow.
-- Produces: Subscription created with 14-day trial on signup.
+- Produces: Subscription created with 7-day trial on signup.
 
 - [ ] **Step 1: Write failing test**
 
@@ -1210,7 +1210,7 @@ Include:
 
 3. **Batch job atomicity:** Nightly job starts/completes cleanly. If it crashes midway, next run doesn't duplicate or lose data. Use database transactions.
 
-4. **Trial-to-paid transition:** Beautician on trial gets charged on day 15. First charge succeeds → subscription 'active'. First charge fails → trial continues, email sent. Test both paths.
+4. **Trial-to-paid transition:** Beautician on trial gets charged on day 8. First charge succeeds → subscription 'active'. First charge fails → trial continues, email sent. Test both paths.
 
 5. **Reporting accuracy:** Pre-computed summaries match raw transaction totals ±£0.01. Nightly refresh doesn't skip transactions. Test with 1000-transaction dataset and verify sums match.
 

@@ -129,7 +129,7 @@ class AccountUpdateView(TenantMixin, UpdateView):
 
 
 class SignupView(FormView):
-    """Create a tenant, user, profile and 14-day trial subscription together."""
+    """Create a tenant, user, profile and 7-day trial subscription together."""
 
     template_name = 'registration/signup.html'
     form_class = SignupForm
@@ -164,7 +164,7 @@ class SignupView(FormView):
                 pricing_tier=tier,
                 stripe_customer_id=f'cus_local_{uuid4().hex}',
                 status='trialing',
-                trial_ends_at=timezone.now() + timedelta(days=14),
+                trial_ends_at=timezone.now() + timedelta(days=7),
             )
 
         create_default_hmrc_categories(tenant)

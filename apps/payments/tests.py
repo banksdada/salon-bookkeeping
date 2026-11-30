@@ -378,6 +378,14 @@ class SignupFlowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username='another@example.com').exists())
 
+    def test_signup_trial_is_seven_days(self):
+        from django.utils import timezone as tz
+        self.client.post('/auth/signup/', self._signup_payload('seven@example.com', 'BBU-TEST-1'))
+        user = User.objects.get(username='seven@example.com')
+        subscription = TenantSubscription.objects.get(tenant=user.profile.tenant)
+        remaining = subscription.trial_ends_at - tz.now()
+        self.assertAlmostEqual(remaining.total_seconds(), 7 * 24 * 3600, delta=60)
+
     def _signup_payload(self, email, invite_code):
         return {
             'salon_name': 'Invite Salon',

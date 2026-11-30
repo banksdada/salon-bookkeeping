@@ -16,7 +16,7 @@ margins and tax set-aside in one calm place.
 **OG description** — Income, expenses, margins and tax set-aside in one calm
 place, built for beauticians.
 
-**CTA** — Start your 14-day trial
+**CTA** — Start your 7-day trial
 
 ## Ready-to-paste meta tags
 
@@ -52,10 +52,10 @@ muted text `#5D5256`. Fonts: Archivo (headings), Geist (body).
 ## Short social captions
 
 **LinkedIn** — Bookkeeping for beauticians, without the spreadsheet. Income,
-expenses, margins and tax set-aside in one place. The 14-day trial is open.
+expenses, margins and tax set-aside in one place. The 7-day trial is open.
 
 **Instagram** — Your books, finally under control. Track what comes in, what
 goes out, and what to set aside for tax.
 
 **X** — Bookkeeping built for beauticians. Income, expenses, margins and tax
-set-aside in one calm place. 14-day trial.
+set-aside in one calm place. 7-day trial.

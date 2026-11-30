@@ -13,7 +13,7 @@ def create_stripe_customer(tenant, email):
     return customer.id
 
 
-def create_subscription_with_trial(customer_id, price_id, trial_days=14):
+def create_subscription_with_trial(customer_id, price_id, trial_days=7):
     """Create subscription with trial period."""
     subscription = stripe.Subscription.create(
         customer=customer_id,
@@ -28,7 +28,7 @@ def charge_subscription(subscription_id):
     stripe.Subscription.modify(subscription_id, trial_end='now')
 
 
-def create_subscription_on_signup(tenant, email, pricing_tier_name='Starter', trial_days=14):
+def create_subscription_on_signup(tenant, email, pricing_tier_name='Starter', trial_days=7):
     """Create a trial subscription when a user signs up."""
     # Create Stripe customer
     stripe_customer_id = create_stripe_customer(tenant, email)
