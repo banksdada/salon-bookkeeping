@@ -10,7 +10,7 @@ from django.shortcuts import redirect
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils import timezone
 from django.views.generic import TemplateView, ListView, CreateView, UpdateView, FormView
-from django.http import HttpResponseForbidden
+from django.http import HttpResponse, HttpResponseForbidden
 from django.urls import reverse_lazy
 from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist
@@ -296,3 +296,13 @@ class ReceiptView(LoginRequiredMixin, View):
             raise Http404
         content_type = mimetypes.guess_type(expense.receipt.name)[0] or 'application/octet-stream'
         return FileResponse(expense.receipt.open('rb'), content_type=content_type)
+
+
+class DataExportView(LoginRequiredMixin, View):
+    """Lets a salon download everything it holds about its business."""
+
+    def get(self, request):
+        from apps.frontend.data_export import export_zip
+        response = HttpResponse(export_zip(request.user.profile.tenant), content_type='application/zip')
+        response['Content-Disposition'] = 'attachment; filename="beauty-booked-up-export.zip"'
+        return response

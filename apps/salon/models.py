@@ -1,3 +1,5 @@
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.db import models
 from django.contrib.auth.models import User
 from apps.salon.receipts import receipt_upload_path, validate_receipt
@@ -237,3 +239,10 @@ class Expense(TenantModel):
 
     def __str__(self):
         return f"{self.category} - £{self.amount} ({self.date})"
+
+
+@receiver(post_delete, sender=Expense)
+def remove_receipt_file(sender, instance, **kwargs):
+    """A receipt file goes when its expense goes."""
+    if instance.receipt:
+        instance.receipt.delete(save=False)
