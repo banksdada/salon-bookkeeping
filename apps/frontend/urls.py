@@ -1,6 +1,7 @@
 from django.urls import path
 from apps.assistant.views import AssistantView
 from apps.frontend.views import DataExportView, ReceiptView
+from apps.frontend.bill_views import BillCreateView, BillDeleteView, BillListView, BillPayView
 from apps.frontend.staff_views import (
     StaffCreateView, StaffDeleteView, StaffListView, StaffPaydayView, StaffUpdateView,
 )
@@ -46,6 +47,10 @@ urlpatterns = [
     path('settings/services/groups/<int:pk>/', ServiceGroupView.as_view(), name='service_group_update'),
     path('services/quick-create/', ServiceQuickCreateView.as_view(), name='service_quick_create'),
     path('staff/', StaffListView.as_view(), name='staff_list'),
+    path('bills/', BillListView.as_view(), name='bill_list'),
+    path('bills/new/', BillCreateView.as_view(), name='bill_create'),
+    path('bills/<int:pk>/pay/', BillPayView.as_view(), name='bill_pay'),
+    path('bills/<int:pk>/delete/', BillDeleteView.as_view(), name='bill_delete'),
     path('settings/data-export/', DataExportView.as_view(), name='data_export'),
     path('staff/new/', StaffCreateView.as_view(), name='staff_create'),
     path('staff/<int:pk>/edit/', StaffUpdateView.as_view(), name='staff_edit'),

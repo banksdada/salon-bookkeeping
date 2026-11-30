@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Add a bill{% endblock %}
+{% block content %}
+<div class="form-narrow">
+<h2>Add a bill</h2>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="btn btn-primary">Save bill</button>
+  <a class="btn btn-link" href="{% url 'frontend:bill_list' %}">Cancel</a>
+</form>
+</div>
+{% endblock %}

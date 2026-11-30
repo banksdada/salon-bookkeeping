@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Mark bill as paid{% endblock %}
+{% block content %}
+<div class="form-narrow">
+<h2>Mark as paid</h2>
+<p>{{ bill.supplier }} - £{{ bill.amount }}. This records one expense on the date you pay.</p>
+<form method="post" action="{% url 'frontend:bill_pay' bill.pk %}">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="btn btn-primary">Mark as paid</button>
+  <a class="btn btn-link" href="{% url 'frontend:bill_list' %}">Cancel</a>
+</form>
+</div>
+{% endblock %}

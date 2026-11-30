@@ -254,3 +254,28 @@ def refresh_dashboard_totals(sender, instance, **kwargs):
     """A changed entry makes the salon's cached totals stale."""
     from apps.salon.cache_version import bump
     bump(instance.tenant_id)
+
+
+class Bill(TenantModel):
+    """A supplier bill. Unpaid bills are not expenses; paying one creates a single expense."""
+    supplier = models.CharField(max_length=100)
+    description = models.CharField(max_length=255, blank=True)
+    category = models.CharField(max_length=100)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    bill_date = models.DateField()
+    due_date = models.DateField(null=True, blank=True)
+    status = models.CharField(max_length=10, default='UNPAID',
+                              choices=[('UNPAID', 'Unpaid'), ('PAID', 'Paid')])
+    paid_date = models.DateField(null=True, blank=True)
+    expense = models.OneToOneField(Expense, null=True, blank=True, on_delete=models.PROTECT,
+                                   related_name='bill')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['status', 'due_date', 'bill_date']
+
+    @property
+    def is_overdue(self):
+        from django.utils import timezone
+        return (self.status == 'UNPAID' and self.due_date is not None
+                and self.due_date < timezone.now().date())
