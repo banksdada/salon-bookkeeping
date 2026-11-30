@@ -193,14 +193,15 @@ class ExpenseForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['category_note'].required = False
         self.fields['category_note'].label = 'Please describe this expense'
-        self.order_fields(['amount', 'category', 'category_note', 'date', 'description'])
+        self.order_fields(['amount', 'category', 'category_note', 'date', 'description', 'receipt'])
 
     class Meta:
         model = Expense
-        fields = ['amount', 'category', 'category_note', 'date', 'description']
+        fields = ['amount', 'category', 'category_note', 'date', 'description', 'receipt']
         help_texts = {
             'amount': 'In pounds, for example 25.00.',
             'description': 'Optional. A short note helps when you look back later.',
+            'receipt': 'Optional. A photo or PDF of the receipt, up to 5 MB.',
         }
         widgets = {
             'amount': forms.NumberInput(attrs={'step': '0.01', 'class': 'form-control'}),

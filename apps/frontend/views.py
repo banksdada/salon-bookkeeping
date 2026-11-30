@@ -1,3 +1,7 @@
+import mimetypes
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404
+from django.views import View
 from datetime import timedelta
 from uuid import uuid4
 
@@ -281,3 +285,14 @@ class AccountClosedView(TemplateView):
         context = super().get_context_data(**kwargs)
         context['billing_failed'] = self.request.session.pop('closure_billing_failed', False)
         return context
+
+
+class ReceiptView(LoginRequiredMixin, View):
+    """Shows a receipt to the salon that owns it only. Not a public file."""
+
+    def get(self, request, pk):
+        expense = get_object_or_404(Expense, tenant=request.user.profile.tenant, pk=pk)
+        if not expense.receipt:
+            raise Http404
+        content_type = mimetypes.guess_type(expense.receipt.name)[0] or 'application/octet-stream'
+        return FileResponse(expense.receipt.open('rb'), content_type=content_type)

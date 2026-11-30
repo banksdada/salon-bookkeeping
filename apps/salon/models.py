@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from apps.salon.receipts import receipt_upload_path, validate_receipt
 from apps.core.models import TenantModel, TenantManager, TenantQuerySet
 
 
@@ -227,6 +228,8 @@ class Expense(TenantModel):
     staff = models.ForeignKey(Staff, null=True, blank=True, on_delete=models.PROTECT,
                               related_name='expenses')
     staff_cost_part = models.CharField(max_length=20, blank=True, choices=StaffCostPart.choices)
+    receipt = models.FileField(upload_to=receipt_upload_path, blank=True, null=True,
+                               validators=[validate_receipt])
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

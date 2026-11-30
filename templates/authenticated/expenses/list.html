@@ -24,7 +24,7 @@
             <td>{{ expense.date|date:"d M Y" }}</td>
             <td>{{ expense.category }}</td>
             <td>{{ expense.description }}</td>
-            <td>£{{ expense.amount }}</td>
+            <td>£{{ expense.amount }}{% if expense.receipt %} <a href="{% url 'frontend:receipt' expense.pk %}" target="_blank" rel="noopener">Receipt</a>{% endif %}</td>
         </tr>
         {% empty %}
         <tr>

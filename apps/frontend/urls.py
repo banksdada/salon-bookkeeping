@@ -1,5 +1,6 @@
 from django.urls import path
 from apps.assistant.views import AssistantView
+from apps.frontend.views import ReceiptView
 from apps.frontend.staff_views import (
     StaffCreateView, StaffDeleteView, StaffListView, StaffPaydayView, StaffUpdateView,
 )
@@ -30,6 +31,7 @@ urlpatterns = [
     path('transactions/create/', TransactionCreateView.as_view(), name='transaction_create'),
     path('expenses/', ExpenseListView.as_view(), name='expense_list'),
     path('expenses/create/', ExpenseCreateView.as_view(), name='expense_create'),
+    path('expenses/<int:pk>/receipt/', ReceiptView.as_view(), name='receipt'),
     path('settings/', SettingsView.as_view(), name='settings'),
     path('help/', HelpView.as_view(), name='help'),
     path('assistant/', AssistantView.as_view(), name='assistant'),
