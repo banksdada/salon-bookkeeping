@@ -4,6 +4,7 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth.models import User
 from apps.salon.models import Transaction, Expense
+from apps.frontend import signup_protection
 
 
 class SignupForm(forms.Form):
@@ -14,6 +15,13 @@ class SignupForm(forms.Form):
     invite_code = forms.CharField(
         label='Invite code',
         help_text='Beauty Booked Up is invite-only during beta.',
+    )
+    # Honeypot: hidden with CSS in the template so bots fill it.
+    website = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={
+            'tabindex': '-1', 'autocomplete': 'off', 'aria-hidden': 'true',
+        }),
     )
 
     def clean_invite_code(self):
@@ -31,6 +39,8 @@ class SignupForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
+        if signup_protection.honeypot_triggered(cleaned_data.get(signup_protection.HONEYPOT_FIELD)):
+            raise forms.ValidationError(signup_protection.REJECTED_MESSAGE)
         if cleaned_data.get('password') != cleaned_data.get('password_confirm'):
             self.add_error('password_confirm', 'Passwords do not match.')
         return cleaned_data
