@@ -1,5 +1,9 @@
 from django.urls import path
 from apps.assistant.views import AssistantView
+from apps.frontend.service_views import (
+    ServiceCreateView, ServiceDeleteView, ServiceDuplicateView, ServiceGroupView, ServiceListView,
+    ServiceMoveView, ServiceQuickCreateView, ServiceToggleView, ServiceUpdateView,
+)
 from apps.frontend.views import (
     DashboardView,
     HelpView,
@@ -26,6 +30,16 @@ urlpatterns = [
     path('settings/', SettingsView.as_view(), name='settings'),
     path('help/', HelpView.as_view(), name='help'),
     path('assistant/', AssistantView.as_view(), name='assistant'),
+    path('settings/services/', ServiceListView.as_view(), name='service_list'),
+    path('settings/services/new/', ServiceCreateView.as_view(), name='service_create'),
+    path('settings/services/<int:pk>/edit/', ServiceUpdateView.as_view(), name='service_edit'),
+    path('settings/services/<int:pk>/toggle/', ServiceToggleView.as_view(), name='service_toggle'),
+    path('settings/services/<int:pk>/duplicate/', ServiceDuplicateView.as_view(), name='service_duplicate'),
+    path('settings/services/<int:pk>/move/<str:direction>/', ServiceMoveView.as_view(), name='service_move'),
+    path('settings/services/<int:pk>/delete/', ServiceDeleteView.as_view(), name='service_delete'),
+    path('settings/services/groups/', ServiceGroupView.as_view(), name='service_group_create'),
+    path('settings/services/groups/<int:pk>/', ServiceGroupView.as_view(), name='service_group_update'),
+    path('services/quick-create/', ServiceQuickCreateView.as_view(), name='service_quick_create'),
     path('terms/', TermsView.as_view(), name='terms'),
     path('account/delete/', AccountDeleteView.as_view(), name='account_delete'),
     path('account/closed/', AccountClosedView.as_view(), name='account_closed'),

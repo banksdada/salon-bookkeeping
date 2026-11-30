@@ -19,8 +19,10 @@ from apps.frontend.legal import TERMS_VERSION
 from apps.core.models import Profile
 from apps.payments.models import PricingTier, TenantSubscription
 from apps.payments.utils import create_subscription_on_signup
-from apps.salon.models import Transaction, Expense, HMRCCategory
+from apps.salon.models import Transaction, TransactionService, Expense, HMRCCategory
+from django.db import transaction as db_transaction
 from apps.salon.utils import create_default_hmrc_categories
+from apps.salon.catalogue import bookable_services, create_default_catalogue, parse_service_lines
 from apps.tenants.models import Tenant
 
 
@@ -97,19 +99,49 @@ class TransactionCreateView(WriteRequiresAccessMixin, TenantMixin, CreateView):
 
     def get_context_data(self, **kwargs):
         from apps.frontend.categories import popular_categories
+        from apps.salon.models import ServiceGroup
+        tenant = self.request.user.profile.tenant
         context = super().get_context_data(**kwargs)
-        context['popular_categories'] = popular_categories(self.request.user.profile.tenant)
+        context['popular_categories'] = popular_categories(tenant)
+        context['service_options'] = bookable_services(tenant)
+        context['service_groups'] = [
+            {'id': group.pk, 'name': group.name}
+            for group in ServiceGroup.objects.filter(tenant=tenant, is_hidden=False)
+        ]
         return context
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['tenant'] = self.request.user.profile.tenant
+        if self.request.method == 'POST' and self.request.POST.get('transaction_type') == 'INCOME':
+            # The amount for a booking is the total of its services, worked out on the server.
+            lines, error = parse_service_lines(self.request.POST, self.request.user.profile.tenant)
+            if lines and not error:
+                data = self.request.POST.copy()
+                data['amount'] = f'{sum(price for _, price in lines):.2f}'
+                kwargs['data'] = data
         return kwargs
 
     def form_valid(self, form):
-        form.instance.tenant = self.request.user.profile.tenant
+        tenant = self.request.user.profile.tenant
+        lines, error = [], ''
+        if form.cleaned_data.get('transaction_type') == 'INCOME':
+            lines, error = parse_service_lines(self.request.POST, tenant)
+        if error:
+            form.add_error(None, error)
+            return self.form_invalid(form)
+        if lines:
+            form.instance.amount = sum(price for _, price in lines)
+        form.instance.tenant = tenant
         form.instance.beautician = self.request.user
-        return super().form_valid(form)
+        with db_transaction.atomic():
+            response = super().form_valid(form)
+            for service, price in lines:
+                TransactionService.objects.create(
+                    tenant=tenant, transaction=self.object, service=service,
+                    service_name=service.name, group_name=service.group.name if service.group else '',
+                    price_charged=price)
+        return response
 
 
 class ExpenseListView(TenantMixin, ListView):
@@ -221,6 +253,7 @@ class SignupView(FormView):
             )
 
         create_default_hmrc_categories(tenant)
+        create_default_catalogue(tenant)
         send_confirmation_email(self.request, user)
         return super().form_valid(form)
 

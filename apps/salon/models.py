@@ -25,14 +25,47 @@ class Client(TenantModel):
         return self.name
 
 
+class ServiceGroup(TenantModel):
+    """A salon's own grouping for services, e.g. Lashes or Bridal."""
+    name = models.CharField(max_length=60)
+    is_hidden = models.BooleanField(default=False)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "name"]
+        unique_together = [("tenant", "name")]
+
+    def __str__(self):
+        return self.name
+
+
 class Service(TenantModel):
     """Service offered by the salon (e.g., Haircut, Color)."""
     name = models.CharField(max_length=255)
-    duration_minutes = models.PositiveIntegerField(default=30)
+    duration_minutes = models.PositiveIntegerField(default=30, null=True, blank=True)
     price = models.DecimalField(max_digits=8, decimal_places=2)
+    group = models.ForeignKey(ServiceGroup, on_delete=models.PROTECT, null=True, blank=True,
+                              related_name="services")
+    deposit = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    colour = models.CharField(max_length=7, blank=True)
+    active = models.BooleanField(default=True)
+    sort_order = models.PositiveIntegerField(default=0)
 
     class Meta:
-        ordering = ["name"]
+        ordering = ["sort_order", "name"]
+
+    def __str__(self):
+        return f"{self.name} ({self.duration_minutes}min)"
+
+
+class TransactionService(TenantModel):
+    """One service on an income record. Name, group and price are copied at the time of booking."""
+    transaction = models.ForeignKey("Transaction", on_delete=models.CASCADE, related_name="service_lines")
+    service = models.ForeignKey(Service, on_delete=models.PROTECT, null=True, blank=True,
+                                related_name="booking_lines")
+    service_name = models.CharField(max_length=255)
+    group_name = models.CharField(max_length=60, blank=True)
+    price_charged = models.DecimalField(max_digits=8, decimal_places=2)
 
     def __str__(self):
         return f"{self.name} ({self.duration_minutes}min)"
