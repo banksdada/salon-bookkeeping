@@ -1,8 +1,8 @@
-"""One request from the user: redact, parse, check. Returns a draft or a question."""
+"""One request from the user: minimise, classify, check. Returns a draft or a question."""
 from dataclasses import dataclass
 
 from apps.assistant.drafts import validate_draft
-from apps.assistant.redact import Redaction
+from apps.assistant.minimise import minimise
 
 
 @dataclass
@@ -13,12 +13,13 @@ class AssistantResponse:
 
 
 def handle_sentence(sentence, client_names, categories, today, model):
-    redaction = Redaction(client_names)
-    safe_sentence = redaction.redact(sentence)
-    raw = model.parse(safe_sentence, categories, today)
+    minimised = minimise(sentence, client_names, categories)
+    raw = dict(model.parse(minimised.text, categories, today))
+    # Amount and date come from the server's own reading of the sentence, never from the model.
+    raw['amount'] = minimised.amount
+    raw['date'] = minimised.date
+    raw['description'] = ''
     checked = validate_draft(raw, categories, today)
     if not checked.ok:
         return AssistantResponse(ok=False, question=checked.question)
-    draft = dict(checked.draft)
-    draft['description'] = redaction.restore(draft['description'])
-    return AssistantResponse(ok=True, draft=draft)
+    return AssistantResponse(ok=True, draft=dict(checked.draft))

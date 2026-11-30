@@ -12,18 +12,17 @@ from django.core.exceptions import ImproperlyConfigured
 EXPENSE_WORDS = {'bought', 'spent', 'paid', 'bill', 'invoice', 'stock', 'rent', 'fee', 'fees'}
 
 
+def _normal(text):
+    """Lowercase words only, so 'Chair & Room Rent' matches 'chair room rent'."""
+    return ' ' + ' '.join(re.findall(r'[a-z0-9]+', text.lower())) + ' '
+
+
 class StandInModel:
     def parse(self, sentence, categories, today):
         words = set(re.findall(r"[a-z']+", sentence.lower()))
-        amount_match = re.search(r'£\s?(\d+(?:\.\d{1,2})?)', sentence)
         kind = 'expense' if words & EXPENSE_WORDS else 'income'
-        category = next((c for c in categories if c.lower() in sentence.lower()), '')
-        return {
-            'type': kind,
-            'amount': amount_match.group(1) if amount_match else '',
-            'category': category,
-            'description': '',
-        }
+        category = next((c for c in categories if _normal(c) in _normal(sentence)), '')
+        return {'type': kind, 'category': category}
 
 
 def get_model():
