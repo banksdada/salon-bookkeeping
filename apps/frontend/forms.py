@@ -136,3 +136,15 @@ class ExpenseForm(CategorySuggestionMixin, forms.ModelForm):
             'date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
             'description': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
         }
+
+
+class AccountDeleteForm(forms.Form):
+    confirm = forms.CharField(
+        label='Type DELETE to confirm',
+        help_text='This closes your account and stops billing. You cannot undo it.',
+    )
+
+    def clean_confirm(self):
+        if self.cleaned_data['confirm'].strip() != 'DELETE':
+            raise forms.ValidationError('Please type DELETE exactly, in capitals.')
+        return 'DELETE'

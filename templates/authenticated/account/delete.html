@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Delete my account - Beauty Booked Up{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:640px">
+    <h1>Delete my account</h1>
+    <p>Before you close your account, you can download a copy of your transactions and expenses.</p>
+    <p><a class="btn btn-outline-secondary" href="/api/export/">Download my records (CSV)</a></p>
+
+    <div class="alert alert-warning" role="alert">
+        Closing your account stops your subscription and signs you out. You won't be able to log in again.
+        We keep your financial records for the period HMRC requires, and they are not used for anything else.
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-danger">Close my account</button>
+        <a href="{% url 'frontend:settings' %}" class="btn btn-link">Cancel</a>
+    </form>
+</div>
+{% endblock %}

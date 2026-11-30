@@ -3,6 +3,8 @@ from apps.frontend.views import (
     DashboardView,
     HelpView,
     TermsView,
+    AccountDeleteView,
+    AccountClosedView,
     PrivacyView,
     TransactionListView,
     TransactionCreateView,
@@ -23,6 +25,8 @@ urlpatterns = [
     path('settings/', SettingsView.as_view(), name='settings'),
     path('help/', HelpView.as_view(), name='help'),
     path('terms/', TermsView.as_view(), name='terms'),
+    path('account/delete/', AccountDeleteView.as_view(), name='account_delete'),
+    path('account/closed/', AccountClosedView.as_view(), name='account_closed'),
     path('privacy/', PrivacyView.as_view(), name='privacy'),
     path('account/update/', AccountUpdateView.as_view(), name='account_update'),
 ]

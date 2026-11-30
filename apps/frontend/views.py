@@ -14,7 +14,7 @@ from apps.frontend.utils import TenantMixin
 from apps.payments.access import WriteRequiresAccessMixin, recent_only
 from apps.frontend.email_confirmation import send_confirmation_email
 from apps.frontend import signup_protection
-from apps.frontend.forms import SignupForm, TransactionForm, ExpenseForm
+from apps.frontend.forms import SignupForm, TransactionForm, ExpenseForm, AccountDeleteForm
 from apps.frontend.legal import TERMS_VERSION
 from apps.core.models import Profile
 from apps.payments.models import PricingTier, TenantSubscription
@@ -211,3 +211,28 @@ class SignupView(FormView):
         create_default_hmrc_categories(tenant)
         send_confirmation_email(self.request, user)
         return super().form_valid(form)
+
+
+class AccountDeleteView(LoginRequiredMixin, FormView):
+    template_name = 'authenticated/account/delete.html'
+    form_class = AccountDeleteForm
+    success_url = reverse_lazy('frontend:account_closed')
+
+    def form_valid(self, form):
+        from django.contrib.auth import logout
+        from apps.frontend.account_closure import close_account
+        tenant = self.request.user.profile.tenant
+        billing_ok = close_account(tenant)
+        logout(self.request)
+        if not billing_ok:
+            self.request.session['closure_billing_failed'] = True
+        return redirect(self.success_url)
+
+
+class AccountClosedView(TemplateView):
+    template_name = 'authenticated/account/closed.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['billing_failed'] = self.request.session.pop('closure_billing_failed', False)
+        return context

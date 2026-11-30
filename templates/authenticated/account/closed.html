@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Account closed - Beauty Booked Up{% endblock %}
+{% block nav %}{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:640px">
+    <h1>Your account is closed</h1>
+    <p>Thank you for using Beauty Booked Up. Your subscription has been stopped.</p>
+    {% if billing_failed %}
+    <div class="alert alert-danger" role="alert">
+        Your account is closed, but your billing could not be cancelled automatically.
+        Please contact <a href="mailto:hello@beautybookedup.co.uk">hello@beautybookedup.co.uk</a> so we can stop it.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
