@@ -2,6 +2,7 @@
 {% block title %}Add Transaction{% endblock %}
 {% block content %}
 <h2>Add Transaction</h2>
+{% include "partials/category_chips.html" %}
 <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

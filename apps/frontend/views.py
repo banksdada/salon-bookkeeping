@@ -95,6 +95,12 @@ class TransactionCreateView(WriteRequiresAccessMixin, TenantMixin, CreateView):
     template_name = 'authenticated/transactions/create.html'
     success_url = reverse_lazy('frontend:transaction_list')
 
+    def get_context_data(self, **kwargs):
+        from apps.frontend.categories import popular_categories
+        context = super().get_context_data(**kwargs)
+        context['popular_categories'] = popular_categories(self.request.user.profile.tenant)
+        return context
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['tenant'] = self.request.user.profile.tenant
@@ -122,6 +128,12 @@ class ExpenseCreateView(WriteRequiresAccessMixin, TenantMixin, CreateView):
     form_class = ExpenseForm
     template_name = 'authenticated/expenses/create.html'
     success_url = reverse_lazy('frontend:expense_list')
+
+    def get_context_data(self, **kwargs):
+        from apps.frontend.categories import popular_categories
+        context = super().get_context_data(**kwargs)
+        context['popular_categories'] = popular_categories(self.request.user.profile.tenant)
+        return context
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()

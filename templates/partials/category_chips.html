@@ -1,0 +1,16 @@
+{% if popular_categories %}
+<div class="category-chips mb-3" aria-label="Quick pick categories">
+    <p class="mb-1 small text-muted">Quick pick</p>
+    {% for name in popular_categories %}
+    <button type="button" class="btn btn-outline-primary btn-sm me-1 mb-1 category-chip" data-category="{{ name }}">{{ name }}</button>
+    {% endfor %}
+</div>
+<script>
+document.querySelectorAll('.category-chip').forEach(function (button) {
+    button.addEventListener('click', function () {
+        var input = document.getElementById('id_category');
+        if (input) { input.value = button.dataset.category; input.focus(); }
+    });
+});
+</script>
+{% endif %}
