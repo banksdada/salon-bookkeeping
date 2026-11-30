@@ -2,8 +2,9 @@ import logging
 
 from django.contrib.auth.models import User
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
-from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives
 from django.shortcuts import render
+from django.templatetags.static import static
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
@@ -35,9 +36,15 @@ def send_confirmation_email(request, user):
     link = request.build_absolute_uri(
         reverse('confirm_email', kwargs={'uidb64': uid, 'token': token})
     )
-    body = render_to_string('registration/confirm_email.txt', {'link': link})
+    logo_url = request.build_absolute_uri(static('img/logo.jpg'))
+    text_body = render_to_string('registration/confirm_email.txt', {'link': link})
+    html_body = render_to_string('registration/confirm_email.html', {'link': link, 'logo_url': logo_url})
+    message = EmailMultiAlternatives(
+        'Confirm your Beauty Booked Up account', text_body, None, [user.email],
+    )
+    message.attach_alternative(html_body, 'text/html')
     try:
-        send_mail('Confirm your Beauty Booked Up account', body, None, [user.email])
+        message.send()
     except Exception:
         logger.exception('Could not send confirmation email to user %s', user.pk)
 
