@@ -16,4 +16,5 @@ urlpatterns = [
     path('methods/<int:pk>/edit/', PaymentMethodUpdateView.as_view(), name='method-update'),
     path('admin/subscriptions/', SubscriptionAdminView.as_view(), name='admin-subscriptions'),
     path('webhook/', handle_webhook, name='webhook'),
+    path('webhook', handle_webhook, name='webhook-no-slash'),
 ]
