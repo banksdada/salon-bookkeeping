@@ -1,0 +1,11 @@
+{% extends 'registration/auth_card.html' %}
+
+{% block title %}Logged out - Beauty Booked Up{% endblock %}
+{% block photo_title %}See you soon.{% endblock %}
+{% block photo_text %}Your books will be right here when you get back.{% endblock %}
+
+{% block auth_content %}
+<h2>You're logged out</h2>
+<p class="auth-foot">Thanks for taking care of your books today.</p>
+<a class="btn btn-primary auth-submit d-block text-center" href="{% url 'login' %}">Log in again</a>
+{% endblock %}

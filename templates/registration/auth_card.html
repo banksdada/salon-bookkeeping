@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block nav %}{% endblock %}
+
+{% block layout %}
+<main class="auth-split">
+    <section class="auth-photo" aria-label="Beauty Booked Up">
+        <img src="{% static 'img/login-welcome.jpg' %}" alt="A therapist welcomes a client into a bright beauty studio">
+        <div class="auth-photo-copy">
+            <img class="auth-photo-logo" src="{% static 'img/logo.jpg' %}" alt="">
+            <h1>{% block photo_title %}Your books, right where you left them.{% endblock %}</h1>
+            <p>{% block photo_text %}A calmer way to run the business side of beauty.{% endblock %}</p>
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-panel-inner">
+            {% block auth_content %}{% endblock %}
+        </div>
+    </section>
+</main>
+{% endblock %}
