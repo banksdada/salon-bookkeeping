@@ -6,6 +6,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-dev-key-for-testing-only")
 
+# Sign-up is invite-only. Comma-separated codes from the environment; with
+# none set, nobody can create an account through the sign-up form.
+SIGNUP_INVITE_CODES = [c.strip() for c in os.getenv("SIGNUP_INVITE_CODES", "").split(",") if c.strip()]
+
 DEBUG = os.getenv("DEBUG", "True") == "True"
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

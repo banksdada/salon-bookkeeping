@@ -1,4 +1,7 @@
+import hmac
+
 from django import forms
+from django.conf import settings
 from django.contrib.auth.models import User
 from apps.salon.models import Transaction, Expense
 
@@ -8,6 +11,17 @@ class SignupForm(forms.Form):
     email = forms.EmailField()
     password = forms.CharField(widget=forms.PasswordInput, min_length=8)
     password_confirm = forms.CharField(widget=forms.PasswordInput)
+    invite_code = forms.CharField(
+        label='Invite code',
+        help_text='Beauty Booked Up is invite-only during beta.',
+    )
+
+    def clean_invite_code(self):
+        code = self.cleaned_data['invite_code'].strip()
+        valid_codes = getattr(settings, 'SIGNUP_INVITE_CODES', [])
+        if not any(hmac.compare_digest(code.encode(), valid.encode()) for valid in valid_codes):
+            raise forms.ValidationError('That invite code is not valid.')
+        return code
 
     def clean_email(self):
         email = self.cleaned_data['email']

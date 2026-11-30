@@ -2,7 +2,7 @@ import json
 from unittest.mock import patch
 
 import stripe
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from datetime import timedelta
@@ -346,6 +346,7 @@ class SubscriptionAdminViewTests(TestCase):
         self.assertEqual(response.status_code, 403)
 
 
+@override_settings(SIGNUP_INVITE_CODES=['BBU-TEST-1'])
 class SignupFlowTests(TestCase):
     @patch('apps.payments.utils.create_stripe_customer', return_value='cus_signup_test')
     def test_subscription_created_on_signup(self, _mock_customer):
@@ -354,6 +355,7 @@ class SignupFlowTests(TestCase):
             'email': 'newuser@example.com',
             'password': 'secure123',
             'password_confirm': 'secure123',
+            'invite_code': 'BBU-TEST-1',
         })
         self.assertEqual(response.status_code, 302)
 
@@ -371,6 +373,32 @@ class SignupFlowTests(TestCase):
             'email': 'another@example.com',
             'password': 'secure123',
             'password_confirm': 'different123',
+            'invite_code': 'BBU-TEST-1',
         })
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username='another@example.com').exists())
+
+    def _signup_payload(self, email, invite_code):
+        return {
+            'salon_name': 'Invite Salon',
+            'email': email,
+            'password': 'secure123',
+            'password_confirm': 'secure123',
+            'invite_code': invite_code,
+        }
+
+    def test_signup_rejected_without_invite_code(self):
+        response = self.client.post('/auth/signup/', self._signup_payload('noinvite@example.com', ''))
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(username='noinvite@example.com').exists())
+
+    def test_signup_rejected_with_wrong_invite_code(self):
+        response = self.client.post('/auth/signup/', self._signup_payload('wrong@example.com', 'NOPE'))
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(username='wrong@example.com').exists())
+
+    @override_settings(SIGNUP_INVITE_CODES=[])
+    def test_signup_closed_when_no_codes_configured(self):
+        response = self.client.post('/auth/signup/', self._signup_payload('closed@example.com', 'BBU-TEST-1'))
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(username='closed@example.com').exists())
