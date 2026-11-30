@@ -289,6 +289,16 @@ class WebhookTests(TestCase):
         invoice = Invoice.objects.get()
         self.assertEqual(invoice.tenant, other_tenant)
 
+    def test_invoice_for_unlinked_customer_is_ignored(self):
+        event = self.build_event('evt_12', 'invoice.created', {
+            'id': 'inv_unlinked', 'customer': 'cus_unknown',
+            'status': 'draft', 'amount_due': 1000,
+        })
+        response = self.post_event(event)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Invoice.objects.count(), 0)
+        self.assertEqual(WebhookEvent.objects.get().status, 'processed')
+
     def test_refund_event_is_recorded_without_creating_invoices(self):
         event = self.build_event('evt_11', 'charge.refunded', {
             'id': 'ch_1', 'customer': 'cus_1', 'amount_refunded': 1500,

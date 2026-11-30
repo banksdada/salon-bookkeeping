@@ -133,21 +133,31 @@ def upsert_invoice(invoice, tenant, status):
     invoice_id = value(invoice, 'id')
     if not invoice_id:
         return None
-    local, _ = Invoice.objects.get_or_create(
-        stripe_invoice_id=invoice_id,
-        defaults={'tenant': tenant, 'amount': amount(value(invoice, 'amount_due')) or 0,
-                  'status': status},
-    )
+
+    local = Invoice.objects.filter(stripe_invoice_id=invoice_id).first()
+    if local is None and tenant is None:
+        logger.warning('Ignoring invoice %s: no local tenant for this customer', invoice_id)
+        return None
+    if local is None:
+        local = Invoice.objects.create(
+            stripe_invoice_id=invoice_id,
+            tenant=tenant,
+            amount=amount(value(invoice, 'amount_due')) or 0,
+            status=status,
+        )
     if tenant and local.tenant_id != tenant.pk:
         logger.error('Refusing to move invoice %s to another tenant', invoice_id)
         return local
+
     local.status = status
     local.amount = amount(value(invoice, 'amount_paid') or value(invoice, 'amount_due')) or local.amount
     due_date = value(invoice, 'due_date')
     if due_date:
         local.due_date = datetime.fromtimestamp(int(due_date)).date()
     if status == 'paid' and not local.paid_at:
-        local.paid_at = timestamp(value(invoice, 'status_transitions', {}).get('paid_at')) or timezone.now()
+        transitions = value(invoice, 'status_transitions', {}) or {}
+        paid_at = transitions.get('paid_at') if hasattr(transitions, 'get') else None
+        local.paid_at = timestamp(paid_at) or timezone.now()
     local.save()
     return local
 
