@@ -12,6 +12,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from apps.frontend.utils import TenantMixin
 from apps.payments.access import WriteRequiresAccessMixin, recent_only
 from apps.frontend.email_confirmation import send_confirmation_email
+from apps.frontend import signup_protection
 from apps.frontend.forms import SignupForm, TransactionForm, ExpenseForm
 from apps.core.models import Profile
 from apps.payments.models import PricingTier, TenantSubscription
@@ -139,6 +140,13 @@ class SignupView(FormView):
     template_name = 'registration/signup.html'
     form_class = SignupForm
     success_url = reverse_lazy('signup_check_email')
+
+    def post(self, request, *args, **kwargs):
+        if signup_protection.register_attempt_and_check_limit(request):
+            form = self.get_form()
+            form.add_error(None, signup_protection.RATE_LIMITED_MESSAGE)
+            return self.form_invalid(form)
+        return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
         email = form.cleaned_data['email']

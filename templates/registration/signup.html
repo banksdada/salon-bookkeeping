@@ -23,7 +23,14 @@
             {% endfor %}
             <form method="post">
                 {% csrf_token %}
-                {% for field in form %}
+                {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+                {% for field in form.visible_fields %}
+                {% if field.name == 'website' %}
+                <div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+                    <label for="{{ field.id_for_label }}">Leave this field empty</label>
+                    {{ field }}
+                </div>
+                {% else %}
                 <div class="auth-field">
                     <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                     {{ field }}
@@ -31,6 +38,7 @@
                         <span class="text-danger">{{ error }}</span>
                     {% endfor %}
                 </div>
+                {% endif %}
                 {% endfor %}
                 <button type="submit" class="btn btn-primary auth-submit">Create account</button>
             </form>

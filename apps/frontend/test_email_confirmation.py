@@ -3,13 +3,19 @@ from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core import mail
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 
+from apps.frontend.signup_protection import make_token
 
-@override_settings(SIGNUP_INVITE_CODES=['BBU-TEST-1'])
+
+@override_settings(SIGNUP_INVITE_CODES=['BBU-TEST-1'], SIGNUP_MIN_SECONDS=0)
 @patch('apps.payments.utils.create_stripe_customer', return_value='cus_email_test')
 class EmailConfirmationTests(TestCase):
     email = 'confirm@example.com'
+
+    def setUp(self):
+        cache.clear()  # sign-up attempts are rate limited per IP
 
     def signup(self, **overrides):
         data = {
@@ -18,6 +24,7 @@ class EmailConfirmationTests(TestCase):
             'password': 'secure123',
             'password_confirm': 'secure123',
             'invite_code': 'BBU-TEST-1',
+            'form_token': make_token(),
         }
         data.update(overrides)
         return self.client.post('/auth/signup/', data)
