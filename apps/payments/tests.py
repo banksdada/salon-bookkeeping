@@ -175,6 +175,10 @@ class WebhookTests(TestCase):
         self.assertEqual(WebhookEvent.objects.count(), 1)
 
     def test_failed_payment_marks_subscription_past_due(self):
+        # Trialing subscriptions now stay trialing (see test_trial_failure.py);
+        # past_due applies to paying (active) subscriptions.
+        self.subscription.status = 'active'
+        self.subscription.save()
         event = self.build_event('evt_2', 'invoice.payment_failed', {
             'id': 'inv_2', 'customer': 'cus_1', 'amount_due': 1500,
             'status': 'open',
