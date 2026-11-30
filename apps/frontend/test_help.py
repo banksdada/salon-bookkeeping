@@ -31,3 +31,21 @@ class HelpPageTests(TestCase):
         self.client.logout()
         response = self.client.get(reverse('frontend:help'))
         self.assertEqual(response.status_code, 302)
+
+
+class ProcessMapTests(TestCase):
+    def setUp(self):
+        self.tenant, self.user = make_account()
+        self.client.force_login(self.user)
+
+    def test_help_has_a_process_map_section(self):
+        response = self.client.get(reverse('frontend:help'))
+        self.assertContains(response, 'Paths through the app')
+
+    def test_each_user_type_has_a_happy_path_and_alternates(self):
+        response = self.client.get(reverse('frontend:help'))
+        for role in ('New visitor', 'Salon owner in trial', 'Salon owner after trial',
+                     'Forgotten password', 'Admin owner'):
+            self.assertContains(response, role)
+        self.assertContains(response, 'Happy path', count=5)
+        self.assertContains(response, 'If something goes wrong', count=5)

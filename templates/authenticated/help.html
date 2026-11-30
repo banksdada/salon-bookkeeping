@@ -61,7 +61,7 @@
         <div class="card mb-3"><div class="card-body">
             <h3 class="h5">As a salon owner, I want to see my profit and loss, so that I know how the business is doing.</h3>
             <ol>
-                <li>Go to Reports and open Profit and Loss.</li>
+                <li>Go to Reports and open Profit &amp; Loss.</li>
                 <li>Each row shows a month's income, expenses and net profit.</li>
             </ol>
         </div></div>
@@ -83,7 +83,7 @@
             <h3 class="h5">As a salon owner, I want to set aside money for tax, so that I'm not caught out at tax time.</h3>
             <ol>
                 <li>Go to Reports and open Tax planning.</li>
-                <li>Each month shows the amount to set aside. The tax estimate is a guide, not a tax bill.</li>
+                <li>Open Tax Planning to see the amount to set aside. It is a guide, not a tax bill.</li>
             </ol>
         </div></div>
     </section>
@@ -102,7 +102,7 @@
             <ol>
                 <li>Go to Settings and open Payment methods, then click Add a card.</li>
                 <li>Enter your card. You won't be charged until your trial ends.</li>
-                <li>Choose it as your default card to pay for your subscription.</li>
+                <li>Your saved cards are listed with a Default column, so you can see which one is used.</li>
             </ol>
         </div></div>
         <div class="card mb-3"><div class="card-body">
@@ -111,6 +111,99 @@
                 <li>You keep full access during your 7-day trial.</li>
                 <li>After the trial, you can still see your records and the last 30 days. To add or change records, add a card and subscribe.</li>
             </ol>
+        </div></div>
+    </section>
+
+    <section class="mb-4">
+        <h2 class="h4">Paths through the app</h2>
+        <p class="text-muted">Each map shows the usual route, then what to do if something goes wrong.</p>
+
+        <div class="card mb-3"><div class="card-body">
+            <h3 class="h5">New visitor</h3>
+            <p class="flow-label">Happy path</p>
+            <div class="flow">
+                <span class="flow-step">Sign up</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Confirm email</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Log in</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Dashboard</span>
+            </div>
+            <p class="flow-label">If something goes wrong</p>
+            <ul>
+                <li>No email: check the spam folder, then contact support.</li>
+                <li>Link expired or already used: log in if you've already confirmed, otherwise contact support.</li>
+                <li>Email already registered: log in, or use Forgot your password.</li>
+                <li>"Too many attempts": wait an hour and try again.</li>
+            </ul>
+        </div></div>
+
+        <div class="card mb-3"><div class="card-body">
+            <h3 class="h5">Salon owner in trial</h3>
+            <p class="flow-label">Happy path</p>
+            <div class="flow">
+                <span class="flow-step">Log in</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Transactions</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Add a transaction</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Save</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">See it in the list</span>
+            </div>
+            <p class="flow-label">If something goes wrong</p>
+            <ul>
+                <li>Amount or date missing: the form shows what to fix. Correct it and save again.</li>
+                <li>Category not in the suggestions: type your own.</li>
+                <li>Trial has ended: a banner in the app points you to the billing path below.</li>
+            </ul>
+        </div></div>
+
+        <div class="card mb-3"><div class="card-body">
+            <h3 class="h5">Salon owner after trial</h3>
+            <p class="flow-label">Happy path</p>
+            <div class="flow">
+                <span class="flow-step">Log in</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Settings</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Payment methods</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Add a card</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Subscribed: full access</span>
+            </div>
+            <p class="flow-label">If something goes wrong</p>
+            <ul>
+                <li>Card not accepted: you'll see "We could not save that card. Please try again." Try another card.</li>
+                <li>Adding or changing records is blocked until you subscribe. Your last 30 days stay visible.</li>
+                <li>Reports and exports are locked until you subscribe.</li>
+            </ul>
+        </div></div>
+
+        <div class="card mb-3"><div class="card-body">
+            <h3 class="h5">Forgotten password</h3>
+            <p class="flow-label">Happy path</p>
+            <div class="flow">
+                <span class="flow-step">Log in page</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Forgot your password</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Email link</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">New password</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Log in</span>
+            </div>
+            <p class="flow-label">If something goes wrong</p>
+            <ul>
+                <li>No reset email: check the spam folder and that the address is spelled correctly.</li>
+                <li>Link expired or already used: request a new one.</li>
+                <li>Still can't log in: check your email is typed exactly as you signed up, including capital letters.</li>
+            </ul>
+        </div></div>
+
+        <div class="card mb-3"><div class="card-body">
+            <h3 class="h5">Admin owner</h3>
+            <p class="flow-label">Happy path</p>
+            <div class="flow">
+                <span class="flow-step">Admin login</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Admin home</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Choose a section</span><span class="flow-arrow">&rarr;</span>
+                <span class="flow-step">Make the change</span>
+            </div>
+            <p class="flow-label">If something goes wrong</p>
+            <ul>
+                <li>"User profile not found. Access denied." on salon pages: the account isn't linked to a salon yet. Use the owner guide to link it.</li>
+                <li>Wrong username or password: check the email and password, including capital letters, or reset the password.</li>
+            </ul>
         </div></div>
     </section>
 </div>

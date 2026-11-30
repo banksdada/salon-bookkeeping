@@ -473,3 +473,9 @@ a:hover { color: var(--bbu-accent-dark); }
 .alert-success { background: var(--bbu-surface); border-color: var(--bbu-hairline-strong); color: var(--bbu-ink); }
 .alert-info { background: var(--bbu-surface); border-color: var(--bbu-hairline-strong); color: var(--bbu-ink); }
 .alert-warning { background: var(--bbu-surface); border-color: var(--bbu-accent); color: var(--bbu-ink); }
+
+/* Process maps on the Help page. */
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 4px; }
+.flow-step { background: #FFFFFF; border: 1px solid var(--bbu-hairline-strong); border-radius: 8px; padding: 8px 12px; font-weight: 600; color: var(--bbu-ink); }
+.flow-arrow { color: var(--bbu-accent); font-weight: 700; }
+.flow-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--bbu-ink-soft); margin: 12px 0 4px; }
