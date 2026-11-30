@@ -45,6 +45,8 @@ class Profile(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    terms_version = models.CharField(max_length=40, blank=True, default='')
+    terms_accepted_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ['created_at']

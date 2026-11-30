@@ -17,6 +17,7 @@ class ConfirmationEmailBrandingTests(TestCase):
             'salon_name': 'Brand Salon', 'email': 'brand@example.com',
             'password': 'secure123', 'password_confirm': 'secure123',
             'form_token': make_token(),
+            'accept_terms': 'on',
         })
         self.message = mail.outbox[0]
 

@@ -4,6 +4,8 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.utils.html import format_html, format_html_join
+from django.utils.safestring import mark_safe
+from django.urls import reverse
 from apps.salon.models import Transaction, Expense, HMRCCategory
 from apps.frontend import signup_protection
 
@@ -20,6 +22,10 @@ class SignupForm(forms.Form):
         label='Invite code',
         help_text='Beauty Booked Up is invite-only during beta.',
     )
+    accept_terms = forms.BooleanField(
+        required=True,
+        error_messages={'required': 'Please agree to the Terms and Privacy Policy to sign up.'},
+    )
     # Honeypot: hidden with CSS in the template so bots fill it.
     website = forms.CharField(
         required=False,
@@ -34,6 +40,11 @@ class SignupForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['accept_terms'].label = mark_safe(
+            'I have read and agree to the '
+            f'<a href="{reverse("frontend:terms")}" target="_blank">Terms</a> and the '
+            f'<a href="{reverse("frontend:privacy")}" target="_blank">Privacy Policy</a>.'
+        )
         if not getattr(settings, 'SIGNUP_INVITE_REQUIRED', False):
             del self.fields['invite_code']
 

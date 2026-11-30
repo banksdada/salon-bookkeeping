@@ -2,6 +2,8 @@ from apps.salon.models import HMRCCategory
 
 DEFAULT_HMRC_CATEGORIES = [
     'Materials',
+    'Retail Stock',
+    'Chair & Room Rent',
     'Travel',
     'Training',
     'Insurance',
@@ -10,6 +12,12 @@ DEFAULT_HMRC_CATEGORIES = [
     'Utilities',
     'Office Rent',
     'Professional Fees',
+    'Card & Booking Fees',
+    'Software & Subscriptions',
+    'Marketing & Advertising',
+    'Memberships & Publications',
+    'Uniform & Laundry',
+    'Bank Charges',
     'Other',
 ]
 

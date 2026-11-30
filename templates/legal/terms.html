@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Terms and Conditions - Beauty Booked Up{% endblock %}
+{% block nav %}{% endblock %}
+{% block content %}
+<div class="legal container py-4" style="max-width:760px">
+    <p class="text-muted">DRAFT for legal review before launch. Version {{ terms_version }}.</p>
+    <h1>Terms and Conditions</h1>
+    <p>These terms apply when you sign up for Beauty Booked Up. By ticking the box at sign-up you agree to them.</p>
+
+    <h2 class="h4">Who we are</h2>
+    <p>Beauty Booked Up is provided by [LEGAL ENTITY NAME AND REGISTERED ADDRESS, TO CONFIRM]. Contact: hello@beautybookedup.co.uk.</p>
+
+    <h2 class="h4">Your account</h2>
+    <p>You must give accurate details and keep your password private. You are responsible for everything done under your account. Tell us straight away if you think someone else has access to it.</p>
+
+    <h2 class="h4">Free trial and subscription</h2>
+    <p>New accounts get a 7-day free trial with full access. After the trial, continued use needs an active subscription at the price shown in the app when you subscribe. Subscriptions renew monthly until cancelled. Payments are taken by Stripe.</p>
+    <p>If the trial ends without a subscription, your records stay available to view, and the features described in the app are limited until you subscribe.</p>
+
+    <h2 class="h4">What the software does and does not do</h2>
+    <p>Beauty Booked Up is a bookkeeping tool. It records what you enter, calculates totals and reports, and can help you prepare figures for your accountant or HMRC. It does not file tax returns and does not replace an accountant.</p>
+
+    <h2 class="h4">Not tax advice</h2>
+    <p>Tax categories, VAT, allowances and estimates in the app are guides only. You remain responsible for your tax affairs and for checking figures before you rely on them. Speak to a qualified accountant for advice on your situation.</p>
+
+    <h2 class="h4">Assistant drafts</h2>
+    <p>The voice and text assistant can answer questions and prepare drafts of entries from what you say or type. A draft is not saved until you confirm it. You are responsible for checking every draft before you confirm it. The assistant can make mistakes, so do not rely on its answers without checking them against your records.</p>
+
+    <h2 class="h4">Your data</h2>
+    <p>You keep ownership of the records you enter. How we use personal data is set out in our Privacy Policy.</p>
+
+    <h2 class="h4">Acceptable use</h2>
+    <p>Do not use the service to break the law, to try to access another salon's records, to interfere with the service, or to send harmful or misleading content.</p>
+
+    <h2 class="h4">Availability</h2>
+    <p>We aim to keep the service available and secure but cannot promise it will never be interrupted. We may make changes to improve or update the service.</p>
+
+    <h2 class="h4">Liability</h2>
+    <p>We are not liable for losses caused by inaccurate figures you have not checked, or for business losses. Nothing in these terms limits liability that cannot be limited by law, such as liability for death or personal injury caused by negligence or for fraud.</p>
+
+    <h2 class="h4">Ending your account</h2>
+    <p>You can stop using the service and cancel your subscription at any time. You can ask us to delete your account. We may suspend or end an account that breaks these terms.</p>
+
+    <h2 class="h4">Changes to these terms</h2>
+    <p>We may update these terms. If we make a material change, we will ask you to accept the new version before you continue.</p>
+
+    <h2 class="h4">Governing law</h2>
+    <p>These terms are governed by the law of England and Wales. The courts of England and Wales have jurisdiction.</p>
+
+    <p class="mt-4"><a href="{% url 'frontend:privacy' %}">Read our Privacy Policy</a></p>
+</div>
+{% endblock %}

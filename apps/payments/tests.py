@@ -1,4 +1,5 @@
 import json
+from apps.salon.utils import DEFAULT_HMRC_CATEGORIES
 from unittest.mock import patch
 
 import stripe
@@ -368,6 +369,7 @@ class SignupFlowTests(TestCase):
             'password_confirm': 'secure123',
             'invite_code': 'BBU-TEST-1',
             'form_token': make_signup_token(),
+            'accept_terms': 'on',
         })
         self.assertEqual(response.status_code, 302)
 
@@ -377,7 +379,7 @@ class SignupFlowTests(TestCase):
         self.assertEqual(subscription.status, 'trialing')
         self.assertIsNotNone(subscription.trial_ends_at)
         self.assertEqual(subscription.stripe_customer_id, 'cus_signup_test')
-        self.assertEqual(HMRCCategory.objects.filter(tenant=tenant).count(), 10)
+        self.assertEqual(HMRCCategory.objects.filter(tenant=tenant).count(), len(DEFAULT_HMRC_CATEGORIES))
 
     def test_signup_rejects_mismatched_passwords(self):
         response = self.client.post('/auth/signup/', {
@@ -387,6 +389,7 @@ class SignupFlowTests(TestCase):
             'password_confirm': 'different123',
             'invite_code': 'BBU-TEST-1',
             'form_token': make_signup_token(),
+            'accept_terms': 'on',
         })
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username='another@example.com').exists())
@@ -407,6 +410,7 @@ class SignupFlowTests(TestCase):
             'password_confirm': 'secure123',
             'invite_code': invite_code,
             'form_token': make_signup_token(),
+            'accept_terms': 'on',
         }
 
     def test_signup_rejected_without_invite_code(self):

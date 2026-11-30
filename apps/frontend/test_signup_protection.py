@@ -15,6 +15,7 @@ def payload(email='bot-test@example.com', **extra):
         'password': 'secure123',
         'password_confirm': 'secure123',
         'invite_code': 'BBU-TEST-1',
+        'accept_terms': 'on',
     }
     data.update(extra)
     return data

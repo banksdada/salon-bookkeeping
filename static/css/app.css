@@ -479,3 +479,8 @@ a:hover { color: var(--bbu-accent-dark); }
 .flow-step { background: #FFFFFF; border: 1px solid var(--bbu-hairline-strong); border-radius: 8px; padding: 8px 12px; font-weight: 600; color: var(--bbu-ink); }
 .flow-arrow { color: var(--bbu-accent); font-weight: 700; }
 .flow-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--bbu-ink-soft); margin: 12px 0 4px; }
+
+/* Full-width wordmark at the foot of every page. */
+.site-wordmark { width: 100%; line-height: 0; overflow: hidden; }
+.site-wordmark svg { display: block; width: 100%; height: auto; }
+.site-wordmark text { font-family: Arial Black, Arial, sans-serif; font-weight: 900; fill: var(--bbu-accent, #C4325B); }

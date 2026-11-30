@@ -15,12 +15,27 @@ from apps.payments.access import WriteRequiresAccessMixin, recent_only
 from apps.frontend.email_confirmation import send_confirmation_email
 from apps.frontend import signup_protection
 from apps.frontend.forms import SignupForm, TransactionForm, ExpenseForm
+from apps.frontend.legal import TERMS_VERSION
 from apps.core.models import Profile
 from apps.payments.models import PricingTier, TenantSubscription
 from apps.payments.utils import create_subscription_on_signup
 from apps.salon.models import Transaction, Expense, HMRCCategory
 from apps.salon.utils import create_default_hmrc_categories
 from apps.tenants.models import Tenant
+
+
+class TermsView(TemplateView):
+    template_name = 'legal/terms.html'
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(terms_version=TERMS_VERSION, **kwargs)
+
+
+class PrivacyView(TemplateView):
+    template_name = 'legal/privacy.html'
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(terms_version=TERMS_VERSION, **kwargs)
 
 
 class HelpView(LoginRequiredMixin, TemplateView):
@@ -169,7 +184,10 @@ class SignupView(FormView):
             password=form.cleaned_data['password'],
             is_active=False,
         )
-        Profile.objects.create(user=user, tenant=tenant)
+        Profile.objects.create(
+            user=user, tenant=tenant,
+            terms_version=TERMS_VERSION, terms_accepted_at=timezone.now(),
+        )
         tier, _ = PricingTier.objects.get_or_create(
             name='Starter',
             defaults={

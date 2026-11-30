@@ -25,6 +25,7 @@ class EmailConfirmationTests(TestCase):
             'password_confirm': 'secure123',
             'invite_code': 'BBU-TEST-1',
             'form_token': make_token(),
+            'accept_terms': 'on',
         }
         data.update(overrides)
         return self.client.post('/auth/signup/', data)

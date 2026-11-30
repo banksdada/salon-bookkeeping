@@ -11,7 +11,7 @@ def payload(email, invite_code=''):
     return {
         'salon_name': 'Open Salon', 'email': email,
         'password': 'secure123', 'password_confirm': 'secure123',
-        'invite_code': invite_code, 'form_token': make_token(),
+        'invite_code': invite_code, 'form_token': make_token(), 'accept_terms': 'on',
     }
 
 
