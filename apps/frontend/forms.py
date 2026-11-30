@@ -103,18 +103,26 @@ class CategorySuggestionMixin:
 
 
 class TransactionForm(CategorySuggestionMixin, forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault('label_suffix', '')
+        super().__init__(*args, **kwargs)
+        # Tap buttons, not a dropdown: no blank placeholder, nothing pre-selected.
+        field = self.fields['transaction_type']
+        field.choices = [choice for choice in field.choices if choice[0]]
+        field.initial = None
+
     class Meta:
         model = Transaction
         fields = ['amount', 'transaction_type', 'category', 'date', 'description']
         help_texts = {
             'amount': 'In pounds, for example 25.00.',
-            'transaction_type': 'Income is money in. Deposits and refunds are kept separate from income.',
+            'transaction_type': 'Choose a type. Income is money in. Deposits and refunds are kept separate from income.',
             'category': 'For example: Treatments, Products or Rent.',
             'description': 'Optional. A short note helps when you look back later.',
         }
         widgets = {
             'amount': forms.NumberInput(attrs={'step': '0.01', 'class': 'form-control'}),
-            'transaction_type': forms.Select(attrs={'class': 'form-select'}),
+            'transaction_type': forms.RadioSelect(attrs={'class': 'type-choice'}),
             'category': forms.TextInput(attrs={'class': 'form-control'}),
             'date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
             'description': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
@@ -122,6 +130,10 @@ class TransactionForm(CategorySuggestionMixin, forms.ModelForm):
 
 
 class ExpenseForm(CategorySuggestionMixin, forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault('label_suffix', '')
+        super().__init__(*args, **kwargs)
+
     class Meta:
         model = Expense
         fields = ['amount', 'category', 'date', 'description']

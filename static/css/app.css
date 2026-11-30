@@ -490,3 +490,14 @@ body { display: flex; flex-direction: column; min-height: 100vh; }
 body > div:first-of-type { flex: 1 0 auto; }
 .site-wordmark { margin-top: auto; }
 .site-footer { padding-bottom: 1rem; }
+
+/* Transaction and expense forms: narrow, centred column. */
+.form-narrow { max-width: 600px; margin-left: auto; margin-right: auto; }
+
+/* Transaction type as tap buttons. Helper text stays directly under the group. */
+#id_transaction_type { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+#id_transaction_type li { position: relative; }
+#id_transaction_type label { display: inline-block; cursor: pointer; padding: 8px 16px; border: 1px solid #C4325B; border-radius: 8px; color: #C4325B; background: #FFFFFF; font-weight: 600; }
+#id_transaction_type input.type-choice { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#id_transaction_type label:has(input:checked) { background: #C4325B; color: #FFFFFF; }
+#id_transaction_type label:has(input:focus-visible) { outline: 3px solid #C4325B; outline-offset: 2px; }
