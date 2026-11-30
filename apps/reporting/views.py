@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -285,3 +285,31 @@ class TaxEntryDeleteView(LoginRequiredMixin, WriteRequiresAccessMixin, View):
         entry.delete()  # soft delete
         messages.success(request, 'Tax entry deleted.')
         return _tax_redirect(year)
+
+
+class StaffCostReportView(FullAccessRequiredMixin, TemplateView):
+    template_name = 'authenticated/reports/staff_costs.html'
+
+    def get_context_data(self, **kwargs):
+        from apps.reporting.staff_costs import staff_cost_rows
+        context = super().get_context_data(**kwargs)
+        today = timezone.now().date()
+        valid = [value for value, _ in tax_year_choices(today)]
+        requested = self.request.GET.get('tax_year', '')
+        tax_year = requested if requested in valid else tax_year_for(today)
+        context['tax_year'] = tax_year
+        context['tax_year_choices'] = tax_year_choices(today)
+        context.update(staff_cost_rows(self.request.user.profile.tenant, tax_year))
+        return context
+
+
+class StaffCostCsvView(FullAccessRequiredMixin, View):
+    def get(self, request):
+        from apps.reporting.staff_costs import staff_cost_csv
+        today = timezone.now().date()
+        valid = [value for value, _ in tax_year_choices(today)]
+        requested = request.GET.get('tax_year', '')
+        tax_year = requested if requested in valid else tax_year_for(today)
+        response = HttpResponse(staff_cost_csv(request.user.profile.tenant, tax_year), content_type='text/csv')
+        response['Content-Disposition'] = f'attachment; filename="staff-costs-{tax_year}.csv"'
+        return response

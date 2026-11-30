@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Staff costs{% endblock %}
+{% block content %}
+<h2>Staff costs</h2>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto">
+        <label class="form-label" for="tax-year-select">Tax year</label>
+        <select name="tax_year" id="tax-year-select" class="form-select">
+            {% for value, label in tax_year_choices %}
+            <option value="{{ value }}" {% if value == tax_year %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary">Show</button></div>
+    <div class="col-auto"><a class="btn btn-outline-primary" href="{% url 'reporting:staff_costs_csv' %}?tax_year={{ tax_year }}">Download CSV</a></div>
+</form>
+<table class="table">
+    <thead><tr><th>Staff</th><th>Month</th><th>Gross pay</th><th>Employer NI</th><th>Pension</th><th>Total</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+        <tr>
+            <td>{{ row.staff }}</td><td>{{ row.month }}</td>
+            <td>£{{ row.wages }}</td><td>£{{ row.employer_ni }}</td><td>£{{ row.pension }}</td><td>£{{ row.total }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6">No staff costs for this tax year.</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th colspan="5">Grand total</th><th>£{{ grand_total }}</th></tr></tfoot>
+</table>
+{% endblock %}
