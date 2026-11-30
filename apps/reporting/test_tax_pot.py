@@ -128,6 +128,15 @@ class TaxSummaryTests(TestCase):
         self.assertIn(b'TAX_SET_ASIDE', csv_bytes)
         self.assertIn(b'TAX_PAID_HMRC', csv_bytes)
 
+    def test_csv_shows_no_minus_sign_on_tax_or_drawings_rows(self):
+        make_txn(self.tenant, self.user, 'DRAWINGS', '30.00', JUNE, category="Owner's drawings")
+        csv_text = export_csv(self.tenant, self.user, date(2026, 4, 6), date(2027, 4, 5)).decode()
+        rows = {line.split(',')[2]: line.split(',')[-1] for line in csv_text.strip().splitlines()[1:]}
+        self.assertEqual(rows['TAX_SET_ASIDE'], '100.00')
+        self.assertEqual(rows['TAX_PAID_HMRC'], '50.00')
+        self.assertEqual(rows['DRAWINGS'], '30.00')
+        self.assertEqual(rows['EXPENSE'], '-200.00')
+
 
 class TaxPlanningPageTests(TestCase):
     def setUp(self):

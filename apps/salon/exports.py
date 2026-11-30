@@ -17,7 +17,9 @@ def export_csv(tenant, beautician, start_date, end_date):
     writer.writerow(['Date', 'Category', 'Type', 'Description', 'Amount'])
 
     for txn in transactions:
-        sign = '' if txn.transaction_type == 'INCOME' else '-'
+        # Tax entries and drawings are not money out, so they get no minus sign.
+        not_money_out = ('INCOME', 'TAX_SET_ASIDE', 'TAX_PAID_HMRC', 'DRAWINGS')
+        sign = '' if txn.transaction_type in not_money_out else '-'
         writer.writerow([
             txn.date,
             txn.category,
