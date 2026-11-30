@@ -1,0 +1,11 @@
+{% extends 'registration/auth_card.html' %}
+
+{% block title %}Email confirmed - Beauty Booked Up{% endblock %}
+{% block photo_title %}You're in.{% endblock %}
+{% block photo_text %}Your account is ready.{% endblock %}
+
+{% block auth_content %}
+<h2>Email confirmed</h2>
+<p class="auth-foot">Thanks, your account is now active. You can log in.</p>
+<a class="btn btn-primary auth-submit d-block text-center" href="{% url 'login' %}">Log in</a>
+{% endblock %}

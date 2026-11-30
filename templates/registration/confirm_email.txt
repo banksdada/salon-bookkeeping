@@ -1,0 +1,7 @@
+Welcome to Beauty Booked Up!
+
+Please confirm your email address to activate your account:
+
+{{ link }}
+
+If you did not sign up, you can ignore this email.

@@ -2,7 +2,6 @@ from datetime import timedelta
 from uuid import uuid4
 
 import stripe
-from django.contrib.auth import login
 from django.shortcuts import redirect
 from django.utils import timezone
 from django.views.generic import TemplateView, ListView, CreateView, UpdateView, FormView
@@ -12,6 +11,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist
 from apps.frontend.utils import TenantMixin
 from apps.payments.access import WriteRequiresAccessMixin, recent_only
+from apps.frontend.email_confirmation import send_confirmation_email
 from apps.frontend.forms import SignupForm, TransactionForm, ExpenseForm
 from apps.core.models import Profile
 from apps.payments.models import PricingTier, TenantSubscription
@@ -138,7 +138,7 @@ class SignupView(FormView):
 
     template_name = 'registration/signup.html'
     form_class = SignupForm
-    success_url = reverse_lazy('frontend:dashboard')
+    success_url = reverse_lazy('signup_check_email')
 
     def form_valid(self, form):
         email = form.cleaned_data['email']
@@ -150,6 +150,7 @@ class SignupView(FormView):
             username=email,
             email=email,
             password=form.cleaned_data['password'],
+            is_active=False,
         )
         Profile.objects.create(user=user, tenant=tenant)
         tier, _ = PricingTier.objects.get_or_create(
@@ -173,5 +174,5 @@ class SignupView(FormView):
             )
 
         create_default_hmrc_categories(tenant)
-        login(self.request, user)
+        send_confirmation_email(self.request, user)
         return super().form_valid(form)

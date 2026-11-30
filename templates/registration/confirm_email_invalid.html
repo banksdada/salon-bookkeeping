@@ -1,0 +1,11 @@
+{% extends 'registration/auth_card.html' %}
+
+{% block title %}Link not valid - Beauty Booked Up{% endblock %}
+{% block photo_title %}Something's not right.{% endblock %}
+{% block photo_text %}That link didn't work.{% endblock %}
+
+{% block auth_content %}
+<h2>Confirmation link not valid</h2>
+<p class="auth-foot">This confirmation link is invalid or has expired. If you have already confirmed your email, you can log in; otherwise please contact support.</p>
+<a class="btn btn-primary auth-submit d-block text-center" href="{% url 'login' %}">Go to log in</a>
+{% endblock %}
