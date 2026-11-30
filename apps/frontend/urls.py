@@ -1,6 +1,7 @@
 from django.urls import path
 from apps.frontend.views import (
     DashboardView,
+    HelpView,
     TransactionListView,
     TransactionCreateView,
     ExpenseListView,
@@ -18,5 +19,6 @@ urlpatterns = [
     path('expenses/', ExpenseListView.as_view(), name='expense_list'),
     path('expenses/create/', ExpenseCreateView.as_view(), name='expense_create'),
     path('settings/', SettingsView.as_view(), name='settings'),
+    path('help/', HelpView.as_view(), name='help'),
     path('account/update/', AccountUpdateView.as_view(), name='account_update'),
 ]

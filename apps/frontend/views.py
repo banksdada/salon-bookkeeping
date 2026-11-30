@@ -3,6 +3,7 @@ from uuid import uuid4
 
 import stripe
 from django.shortcuts import redirect
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils import timezone
 from django.views.generic import TemplateView, ListView, CreateView, UpdateView, FormView
 from django.http import HttpResponseForbidden
@@ -20,6 +21,11 @@ from apps.payments.utils import create_subscription_on_signup
 from apps.salon.models import Transaction, Expense, HMRCCategory
 from apps.salon.utils import create_default_hmrc_categories
 from apps.tenants.models import Tenant
+
+
+class HelpView(LoginRequiredMixin, TemplateView):
+    """Plain-language guide, written as user stories."""
+    template_name = 'authenticated/help.html'
 
 
 class DashboardView(TenantMixin, TemplateView):
