@@ -1,6 +1,7 @@
 from django.urls import path
 
 from apps.reporting.views import (
+    ServicesReportCsvView, ServicesReportView,
     StaffCostCsvView, StaffCostReportView,
     TaxEntryDeleteView, TaxEntryEditView, TaxPotAddView,
     CashFlowView,
@@ -18,6 +19,8 @@ urlpatterns = [
     path('reports/profit-loss/', ProfitLossView.as_view(), name='profit_loss'),
     path('reports/margins/', MarginsView.as_view(), name='margins'),
     path('reports/tax-planning/', TaxPlanningView.as_view(), name='tax_planning'),
+    path('reports/services/', ServicesReportView.as_view(), name='services_report'),
+    path('reports/services/csv/', ServicesReportCsvView.as_view(), name='services_report_csv'),
     path('reports/staff-costs/', StaffCostReportView.as_view(), name='staff_costs'),
     path('reports/staff-costs/csv/', StaffCostCsvView.as_view(), name='staff_costs_csv'),
     path('reports/tax-planning/pot/add/', TaxPotAddView.as_view(), name='tax_pot_add'),

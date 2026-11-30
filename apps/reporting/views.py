@@ -313,3 +313,37 @@ class StaffCostCsvView(FullAccessRequiredMixin, View):
         response = HttpResponse(staff_cost_csv(request.user.profile.tenant, tax_year), content_type='text/csv')
         response['Content-Disposition'] = f'attachment; filename="staff-costs-{tax_year}.csv"'
         return response
+
+
+def _period(request):
+    """The period asked for, or the current tax year. Bad dates fall back to the tax year."""
+    from datetime import date as _date
+    from apps.reporting.tax import tax_year_bounds
+    default = tax_year_bounds(tax_year_for(timezone.now().date()))
+    try:
+        start = _date.fromisoformat(request.GET.get('start', ''))
+        end = _date.fromisoformat(request.GET.get('end', ''))
+    except ValueError:
+        return default
+    return (start, end) if start <= end else default
+
+
+class ServicesReportView(FullAccessRequiredMixin, TemplateView):
+    template_name = 'authenticated/reports/services.html'
+
+    def get_context_data(self, **kwargs):
+        from apps.reporting.services_report import services_report
+        context = super().get_context_data(**kwargs)
+        start, end = _period(self.request)
+        context.update(services_report(self.request.user.profile.tenant, start, end))
+        context['start'], context['end'] = start, end
+        return context
+
+
+class ServicesReportCsvView(FullAccessRequiredMixin, View):
+    def get(self, request):
+        from apps.reporting.services_report import services_csv
+        start, end = _period(request)
+        response = HttpResponse(services_csv(request.user.profile.tenant, start, end), content_type='text/csv')
+        response['Content-Disposition'] = f'attachment; filename="services-{start}-{end}.csv"'
+        return response
