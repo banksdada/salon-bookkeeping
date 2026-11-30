@@ -73,6 +73,9 @@ class ProfitLossView(FullAccessRequiredMixin, TenantMixin, ReportJsonMixin, Temp
         context['months'] = list(
             MonthlySummary.objects.filter(tenant=tenant).order_by('-year_month')[:12]
         )
+        from apps.reporting.drawings import drawings_by_month
+        drawings = drawings_by_month(tenant)
+        context['month_rows'] = [(item, drawings.get(item.year_month, 0)) for item in context['months']]
         return context
 
     def json_data(self, context):
