@@ -1,0 +1,13 @@
+{% extends "admin/index.html" %}
+{% load static %}
+
+{% block content %}
+<section class="bbu-hero">
+    <img src="{% static 'img/login-welcome.jpg' %}" alt="A therapist welcomes a client into a bright beauty studio">
+    <div>
+        <h2>Welcome back, {{ user.first_name|default:user.get_username }}.</h2>
+        <p>This is the back office for Beauty Booked Up. Choose a section below to look at records or make a change.</p>
+    </div>
+</section>
+{{ block.super }}
+{% endblock %}

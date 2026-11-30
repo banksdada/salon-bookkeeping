@@ -4,7 +4,7 @@
 {% block title %}Beauty Booked Up admin{% endblock %}
 
 {% block branding %}
-<h1 id="site-name"><a href="{% url 'admin:index' %}">Beauty Booked Up admin</a></h1>
+<h1 id="site-name"><a href="{% url 'admin:index' %}"><span class="bbu-logo"><img src="{% static 'img/logo.jpg' %}" alt="" height="26"></span>Beauty Booked Up</a></h1>
 {% endblock %}
 
 {% block footer %}
@@ -63,6 +63,13 @@
   .button, input[type=submit], input[type=button] { background: #C4325B !important; border-color: #9E2448 !important; color: #FFFFFF !important; }
   .button:hover, input[type=submit]:hover { background: #9E2448 !important; }
   #footer { color: #5D5256 !important; background: transparent !important; }
+  .bbu-logo { display: inline-block; background: #FFFFFF; border-radius: 8px; padding: 4px 6px; margin-right: 10px; vertical-align: middle; }
+  .bbu-logo img { display: block; }
+  .dashboard #content h1 { display: none; }
+  .bbu-hero { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; background: #FFFFFF; border: 1px solid rgba(26, 20, 23, 0.12); border-radius: 12px; padding: 16px; margin-bottom: 24px; }
+  .bbu-hero img { width: 220px; height: 140px; object-fit: cover; border-radius: 10px; }
+  .bbu-hero h2 { font-family: Archivo, sans-serif; color: #1A1417; font-size: 1.6rem; margin: 0 0 6px; }
+  .bbu-hero p { color: #5D5256; margin: 0; font-size: 1rem; max-width: 52ch; }
   #footer, #footer a { font-family: Geist, system-ui, sans-serif; }
 </style>
 {% endblock %}

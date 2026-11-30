@@ -17,3 +17,22 @@ class AdminBrandTests(TestCase):
         response = self.client.get('/admin/')
         self.assertContains(response, '.addlink, .changelink')
         self.assertContains(response, 'background-image: none')
+
+
+class AdminHomeFriendlyTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser('friendlyadmin', 'friendly@example.com', 'pw-12345!', first_name='Product')
+        self.client.force_login(self.admin)
+
+    def test_home_welcomes_the_admin_by_first_name(self):
+        response = self.client.get('/admin/')
+        self.assertContains(response, 'Welcome back, Product.')
+
+    def test_home_shows_the_welcome_photo_and_logo(self):
+        response = self.client.get('/admin/')
+        self.assertContains(response, 'img/login-welcome.jpg')
+        self.assertContains(response, 'img/logo.jpg')
+
+    def test_home_hides_the_technical_site_administration_heading(self):
+        response = self.client.get('/admin/')
+        self.assertContains(response, '.dashboard #content h1 { display: none')
