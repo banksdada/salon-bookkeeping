@@ -149,7 +149,6 @@ class ActiveAccountTests(TestCase):
         response = self.client.get(
             '/api/api/export/',
             {'beautician_id': self.user.id, 'start_date': '2026-01-01', 'end_date': '2026-12-31'},
-            HTTP_X_TENANT_ID=str(self.tenant.id),
         )
         self.assertEqual(response.status_code, 200)
 

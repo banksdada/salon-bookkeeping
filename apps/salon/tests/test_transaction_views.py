@@ -1,6 +1,7 @@
 import pytest
 from django.test import Client
 from rest_framework.test import APIClient
+from apps.core.models import Profile
 from apps.salon.models import Transaction
 from apps.tenants.models import Tenant
 from django.contrib.auth.models import User
@@ -20,23 +21,25 @@ def tenant2(db):
 
 @pytest.fixture
 def user1(db, tenant1):
-    """Create user in tenant1."""
+    """Create user in tenant1 (linked to the salon through their profile)."""
     user = User.objects.create_user(
         username="user1",
         email="user1@example.com",
         password="testpass123"
     )
+    Profile.objects.create(user=user, tenant=tenant1)
     return user
 
 
 @pytest.fixture
 def user2(db, tenant2):
-    """Create user in tenant2."""
+    """Create user in tenant2 (linked to the salon through their profile)."""
     user = User.objects.create_user(
         username="user2",
         email="user2@example.com",
         password="testpass123"
     )
+    Profile.objects.create(user=user, tenant=tenant2)
     return user
 
 
@@ -58,7 +61,7 @@ def test_create_transaction(api_client, tenant1, user1):
         'description': 'Haircut',
         'date': '2026-11-29',
         'payment_method': 'Card'
-    }, HTTP_X_TENANT_ID=str(tenant1.id))
+    }, format='json')
     assert response.status_code == 201
     assert Transaction.objects.filter(id=response.data['id']).exists()
 
@@ -85,6 +88,6 @@ def test_list_transactions_filtered_by_tenant(api_client, tenant1, tenant2, user
     )
 
     api_client.force_authenticate(user=user1)
-    response = api_client.get('/api/transactions/', HTTP_X_TENANT_ID=str(tenant1.id))
+    response = api_client.get('/api/transactions/')
     assert response.status_code == 200
     assert len(response.data) == 1  # Only tenant1's transaction

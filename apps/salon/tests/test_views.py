@@ -1,6 +1,7 @@
 import pytest
 from django.contrib.auth.models import User
 from rest_framework.test import APIClient
+from apps.core.models import Profile
 from apps.tenants.models import Tenant
 from apps.salon.models import Appointment, Client, Service, AppointmentStatus
 
@@ -12,6 +13,7 @@ def test_list_appointments_filtered_by_tenant():
     other_tenant = Tenant.objects.create(name="Salon B", slug="salon-b")
 
     beautician = User.objects.create_user(username="jane", password="pass")
+    Profile.objects.create(user=beautician, tenant=tenant)
     client = Client.objects.create(tenant=tenant, name="Alice", phone="07700000000")
     service = Service.objects.create(tenant=tenant, name="Haircut", price=25.00)
 
@@ -39,7 +41,7 @@ def test_list_appointments_filtered_by_tenant():
 
     api_client = APIClient()
     api_client.force_authenticate(user=beautician)
-    response = api_client.get("/api/appointments/", HTTP_X_TENANT_ID=str(tenant.id))
+    response = api_client.get("/api/appointments/")
 
     assert response.status_code == 200
     data = response.json()
