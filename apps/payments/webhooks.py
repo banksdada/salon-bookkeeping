@@ -3,6 +3,7 @@ from datetime import datetime
 
 import stripe
 from django.conf import settings
+from django.core.mail import send_mail
 from django.db import IntegrityError
 from django.http import JsonResponse
 from django.utils import timezone
@@ -183,10 +184,44 @@ def handle_charge_dispute_created(dispute, tenant):
                  value(dispute, 'id'), value(dispute, 'amount'))
 
 
+TRIAL_PAYMENT_FAILED_SUBJECT = 'Your card payment did not go through'
+TRIAL_PAYMENT_FAILED_BODY = (
+    "Hello,\n\n"
+    "The card payment for your {salon} subscription did not go through.\n\n"
+    "What to do: please add a card in Settings (billing page) so we can take "
+    "payment when your trial ends.\n\n"
+    "Your free trial continues as normal, so you can keep using everything "
+    "in the meantime.\n\n"
+    "Beauty Booked Up"
+)
+
+
+def notify_owner_trial_payment_failed(tenant):
+    """Email the salon owner about a failed card payment. Never raises."""
+    try:
+        profile = tenant.profiles.select_related('user').exclude(user__email='').first()
+        if not profile:
+            logger.warning('No owner email for tenant %s; trial payment alert not sent', tenant.pk)
+            return
+        send_mail(
+            TRIAL_PAYMENT_FAILED_SUBJECT,
+            TRIAL_PAYMENT_FAILED_BODY.format(salon=tenant.name),
+            settings.DEFAULT_FROM_EMAIL,
+            [profile.user.email],
+            fail_silently=False,
+        )
+    except Exception:
+        logger.exception('Could not send trial payment alert for tenant %s',
+                         getattr(tenant, 'pk', None))
+
+
 def handle_invoice_payment_failed(invoice, tenant):
     upsert_invoice(invoice, tenant, 'uncollectible')
-    subscription, _ = tenant_for_customer(value(invoice, 'customer'))
-    if subscription:
+    subscription, sub_tenant = tenant_for_customer(value(invoice, 'customer'))
+    if subscription and subscription.status == 'trialing':
+        # Trial continues; just warn the owner.
+        notify_owner_trial_payment_failed(tenant or sub_tenant)
+    elif subscription:
         subscription.status = 'past_due'
         subscription.save(update_fields=['status', 'updated_at'])
     logger.warning('Payment failed for invoice %s (tenant %s)',
