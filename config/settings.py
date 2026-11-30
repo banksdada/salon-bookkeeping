@@ -145,6 +145,40 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, "static")]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
+# Receipts: MinIO (S3-compatible) on our own VPS when a bucket is configured.
+# Otherwise files stay on local disk, which is fine for development and tests.
+RECEIPT_S3_BUCKET = os.getenv("RECEIPT_S3_BUCKET", "").strip()
+if RECEIPT_S3_BUCKET:
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "bucket_name": RECEIPT_S3_BUCKET,
+                "endpoint_url": os.getenv("MINIO_ENDPOINT", ""),
+                "access_key": os.getenv("MINIO_ACCESS_KEY", ""),
+                "secret_key": os.getenv("MINIO_SECRET_KEY", ""),
+                "region_name": os.getenv("MINIO_REGION", "us-east-1"),
+                "addressing_style": "path",
+                "signature_version": "s3v4",
+                "querystring_auth": False,  # receipts are only served through the app's login check
+                "file_overwrite": False,
+                "default_acl": None,
+                "object_parameters": {},
+            },
+        },
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
+
+# Cache: Redis when REDIS_URL is set, otherwise in memory (per process).
+REDIS_URL = os.getenv("REDIS_URL", "").strip()
+if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+        }
+    }
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # DRF Settings
