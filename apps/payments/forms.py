@@ -17,10 +17,14 @@ class PaymentMethodForm(forms.ModelForm):
         self.stripe_payment_method_id = kwargs.pop('stripe_payment_method_id', None)
         self.card_last_four = kwargs.pop('card_last_four', None)
         self.card_brand = kwargs.pop('card_brand', None)
+        self.card_error = kwargs.pop('card_error', None)
         super().__init__(*args, **kwargs)
 
     def clean(self):
         cleaned_data = super().clean()
+        if self.card_error:
+            self.add_error(None, self.card_error)
+            return cleaned_data
         if self.instance and self.instance.pk:
             return cleaned_data
 
