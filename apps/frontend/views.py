@@ -81,6 +81,11 @@ class TransactionCreateView(WriteRequiresAccessMixin, TenantMixin, CreateView):
     template_name = 'authenticated/transactions/create.html'
     success_url = reverse_lazy('frontend:transaction_list')
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['tenant'] = self.request.user.profile.tenant
+        return kwargs
+
     def form_valid(self, form):
         form.instance.tenant = self.request.user.profile.tenant
         form.instance.beautician = self.request.user
@@ -103,6 +108,11 @@ class ExpenseCreateView(WriteRequiresAccessMixin, TenantMixin, CreateView):
     form_class = ExpenseForm
     template_name = 'authenticated/expenses/create.html'
     success_url = reverse_lazy('frontend:expense_list')
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['tenant'] = self.request.user.profile.tenant
+        return kwargs
 
     def form_valid(self, form):
         form.instance.tenant = self.request.user.profile.tenant

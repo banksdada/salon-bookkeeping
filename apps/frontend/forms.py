@@ -3,7 +3,8 @@ import hmac
 from django import forms
 from django.conf import settings
 from django.contrib.auth.models import User
-from apps.salon.models import Transaction, Expense
+from django.utils.html import format_html, format_html_join
+from apps.salon.models import Transaction, Expense, HMRCCategory
 from apps.frontend import signup_protection
 
 
@@ -60,7 +61,37 @@ class SignupForm(forms.Form):
         return cleaned_data
 
 
-class TransactionForm(forms.ModelForm):
+CATEGORY_DATALIST_ID = 'category-suggestions'
+
+
+class CategoryInput(forms.TextInput):
+    """Text input that suggests choices via a datalist but accepts any text."""
+
+    def __init__(self, attrs=None, suggestions=()):
+        super().__init__(attrs)
+        self.suggestions = list(suggestions)
+
+    def render(self, name, value, attrs=None, renderer=None):
+        attrs = {**(attrs or {}), 'list': CATEGORY_DATALIST_ID}
+        input_html = super().render(name, value, attrs, renderer)
+        options = format_html_join('', '<option value="{}">', ((s,) for s in self.suggestions))
+        return format_html('{}<datalist id="{}">{}</datalist>', input_html, CATEGORY_DATALIST_ID, options)
+
+
+class CategorySuggestionMixin:
+    """Suggest the salon's own HMRC category names; any free text is still valid."""
+
+    def __init__(self, *args, tenant=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        names = []
+        if tenant is not None:
+            names = list(HMRCCategory.objects.filter(tenant=tenant)
+                         .order_by('name').values_list('name', flat=True))
+        self.fields['category'].widget = CategoryInput(
+            attrs={'class': 'form-control'}, suggestions=names)
+
+
+class TransactionForm(CategorySuggestionMixin, forms.ModelForm):
     class Meta:
         model = Transaction
         fields = ['amount', 'transaction_type', 'category', 'date', 'description']
@@ -79,7 +110,7 @@ class TransactionForm(forms.ModelForm):
         }
 
 
-class ExpenseForm(forms.ModelForm):
+class ExpenseForm(CategorySuggestionMixin, forms.ModelForm):
     class Meta:
         model = Expense
         fields = ['amount', 'category', 'date', 'description']
