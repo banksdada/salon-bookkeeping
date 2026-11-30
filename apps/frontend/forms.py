@@ -31,6 +31,11 @@ class SignupForm(forms.Form):
         required=False, widget=forms.HiddenInput, initial=signup_protection.make_token,
     )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not getattr(settings, 'SIGNUP_INVITE_REQUIRED', False):
+            del self.fields['invite_code']
+
     def clean_invite_code(self):
         code = self.cleaned_data['invite_code'].strip()
         valid_codes = getattr(settings, 'SIGNUP_INVITE_CODES', [])

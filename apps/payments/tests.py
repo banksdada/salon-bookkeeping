@@ -350,7 +350,7 @@ from django.core.cache import cache  # noqa: E402
 from apps.frontend.signup_protection import make_token as make_signup_token  # noqa: E402
 
 
-@override_settings(SIGNUP_INVITE_CODES=['BBU-TEST-1'], SIGNUP_MIN_SECONDS=0)
+@override_settings(SIGNUP_INVITE_CODES=['BBU-TEST-1'], SIGNUP_INVITE_REQUIRED=True, SIGNUP_MIN_SECONDS=0)
 class SignupFlowTests(TestCase):
     def setUp(self):
         cache.clear()  # sign-up attempts are rate limited per IP

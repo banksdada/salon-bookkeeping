@@ -79,7 +79,7 @@ class TimingTests(TestCase):
         self.assertTrue(User.objects.filter(username='bot-test@example.com').exists())
 
 
-@override_settings(SIGNUP_INVITE_CODES=['BBU-TEST-1'], SIGNUP_MIN_SECONDS=0)
+@override_settings(SIGNUP_INVITE_CODES=['BBU-TEST-1'], SIGNUP_INVITE_REQUIRED=True, SIGNUP_MIN_SECONDS=0)
 class RateLimitTests(TestCase):
     def setUp(self):
         cache.clear()

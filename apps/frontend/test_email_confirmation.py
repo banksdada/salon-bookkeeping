@@ -103,6 +103,7 @@ class EmailConfirmationTests(TestCase):
         self.assertContains(response, 'invalid or has expired', status_code=400)
         self.assertFalse(User.objects.get(username=self.email).is_active)
 
+    @override_settings(SIGNUP_INVITE_REQUIRED=True)
     def test_invite_code_still_required(self, _m):
         response = self.signup(invite_code='NOPE')
         self.assertEqual(response.status_code, 200)
