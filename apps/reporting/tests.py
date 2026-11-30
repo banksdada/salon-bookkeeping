@@ -67,6 +67,35 @@ class BatchReportTests(TestCase):
         self.assertEqual(DailyCashFlow.objects.filter(tenant=self.tenant).count(), 1)
         self.assertEqual(TaxSetAsideTracker.objects.filter(tenant=self.tenant).count(), 1)
 
+    def test_batch_failure_rolls_back_and_rerun_is_not_doubled(self):
+        from unittest.mock import patch
+
+        self.add_income(Decimal('1000'))
+        self.add_expense(Decimal('200'))
+        BatchReportProcessor(self.tenant).run()
+
+        self.add_income(Decimal('500'))  # new data that a failed run must not half-apply
+
+        with patch.object(
+            BatchReportProcessor,
+            'aggregate_service_margins',
+            side_effect=RuntimeError('simulated mid-batch failure'),
+        ):
+            with self.assertRaises(RuntimeError):
+                BatchReportProcessor(self.tenant).run()
+
+        # Monthly summary written before the failure must have been rolled back.
+        summary = MonthlySummary.objects.get(tenant=self.tenant, year_month='2026-11')
+        self.assertEqual(summary.gross_income, Decimal('1000'))
+        self.assertEqual(summary.net_profit, Decimal('800'))
+
+        BatchReportProcessor(self.tenant).run()
+
+        summary = MonthlySummary.objects.get(tenant=self.tenant, year_month='2026-11')
+        self.assertEqual(summary.gross_income, Decimal('1500'))
+        self.assertEqual(summary.net_profit, Decimal('1300'))
+        self.assertEqual(MonthlySummary.objects.filter(tenant=self.tenant).count(), 1)
+
     def test_multi_tenant_isolation(self):
         other = Tenant.objects.create(name='Salon B', slug='salon-b')
         self.add_income(Decimal('700'))
