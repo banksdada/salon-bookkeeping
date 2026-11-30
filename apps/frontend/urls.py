@@ -1,5 +1,8 @@
 from django.urls import path
 from apps.assistant.views import AssistantView
+from apps.frontend.staff_views import (
+    StaffCreateView, StaffDeleteView, StaffListView, StaffPaydayView, StaffUpdateView,
+)
 from apps.frontend.service_views import (
     ServiceCreateView, ServiceDeleteView, ServiceDuplicateView, ServiceGroupView, ServiceListView,
     ServiceMoveView, ServiceQuickCreateView, ServiceToggleView, ServiceUpdateView,
@@ -40,6 +43,11 @@ urlpatterns = [
     path('settings/services/groups/', ServiceGroupView.as_view(), name='service_group_create'),
     path('settings/services/groups/<int:pk>/', ServiceGroupView.as_view(), name='service_group_update'),
     path('services/quick-create/', ServiceQuickCreateView.as_view(), name='service_quick_create'),
+    path('staff/', StaffListView.as_view(), name='staff_list'),
+    path('staff/new/', StaffCreateView.as_view(), name='staff_create'),
+    path('staff/<int:pk>/edit/', StaffUpdateView.as_view(), name='staff_edit'),
+    path('staff/<int:pk>/delete/', StaffDeleteView.as_view(), name='staff_delete'),
+    path('staff/payday/', StaffPaydayView.as_view(), name='staff_payday'),
     path('terms/', TermsView.as_view(), name='terms'),
     path('account/delete/', AccountDeleteView.as_view(), name='account_delete'),
     path('account/closed/', AccountClosedView.as_view(), name='account_closed'),

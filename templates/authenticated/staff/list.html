@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<h2>Staff</h2>
+<p><a href="{% url 'frontend:settings' %}">&larr; Back to settings</a></p>
+{% if messages %}{% for message in messages %}<div class="alert alert-info" role="alert">{{ message }}</div>{% endfor %}{% endif %}
+<p>
+  <a class="btn btn-primary" href="{% url 'frontend:staff_payday' %}">Log a payday</a>
+  <a class="btn btn-outline-primary" href="{% url 'frontend:staff_create' %}">Add a member of staff</a>
+</p>
+<table class="table">
+  <thead><tr><th>Name</th><th>Role</th><th>Type</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for person in staff_list %}
+    <tr class="{% if not person.is_active %}text-muted{% endif %}">
+      <td>{{ person.name }}</td>
+      <td>{{ person.role }}</td>
+      <td>{{ person.get_employment_type_display }}</td>
+      <td>{% if person.is_active %}Active{% else %}Inactive{% endif %}</td>
+      <td class="text-nowrap">
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'frontend:staff_edit' person.pk %}">Edit</a>
+        <form method="post" action="{% url 'frontend:staff_delete' person.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5">No staff yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

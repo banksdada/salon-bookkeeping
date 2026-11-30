@@ -2,6 +2,7 @@
 
 OTHER = 'Other'
 DRAWINGS_CATEGORY = "Owner's drawings"
+STAFF_WAGES_CATEGORY = 'Staff wages'
 
 _NAMED = [
     'Accountant & legal fees', 'Card & payment fees', 'Cleaning', 'Equipment',

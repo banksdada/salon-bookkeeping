@@ -190,6 +190,33 @@ class StockItem(TenantModel):
         return f"{self.name} ({self.quantity_on_hand})"
 
 
+class Staff(TenantModel):
+    """A member of staff the salon pays. Deactivate rather than delete once paid."""
+
+    class EmploymentType(models.TextChoices):
+        EMPLOYED = 'EMPLOYED', 'Employed'
+        SELF_EMPLOYED = 'SELF_EMPLOYED', 'Self-employed'
+
+    name = models.CharField(max_length=100)
+    role = models.CharField(max_length=100, blank=True)
+    employment_type = models.CharField(max_length=20, choices=EmploymentType.choices,
+                                       default=EmploymentType.EMPLOYED)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
+class StaffCostPart(models.TextChoices):
+    WAGES = 'WAGES', 'Gross pay'
+    EMPLOYER_NI = 'EMPLOYER_NI', 'Employer National Insurance'
+    PENSION = 'PENSION', 'Pension'
+
+
 class Expense(TenantModel):
     """Business expense for the salon (supplies, utilities, etc.)."""
     category = models.CharField(max_length=100)
@@ -197,6 +224,9 @@ class Expense(TenantModel):
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     description = models.TextField(blank=True)
     date = models.DateField()
+    staff = models.ForeignKey(Staff, null=True, blank=True, on_delete=models.PROTECT,
+                              related_name='expenses')
+    staff_cost_part = models.CharField(max_length=20, blank=True, choices=StaffCostPart.choices)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
