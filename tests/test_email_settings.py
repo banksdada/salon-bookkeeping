@@ -6,7 +6,7 @@ from django.test import SimpleTestCase
 
 EMAIL_ENV = [
     'EMAIL_HOST', 'EMAIL_PORT', 'EMAIL_HOST_USER', 'EMAIL_HOST_PASSWORD',
-    'EMAIL_USE_TLS', 'DEFAULT_FROM_EMAIL',
+    'EMAIL_USE_TLS', 'EMAIL_USE_SSL', 'DEFAULT_FROM_EMAIL',
 ]
 
 
@@ -45,6 +45,17 @@ class EmailSettingsTests(SimpleTestCase):
         self.assertEqual(s.EMAIL_HOST_USER, 'u')
         self.assertEqual(s.EMAIL_HOST_PASSWORD, 'p')
         self.assertTrue(s.EMAIL_USE_TLS)
+
+    def test_implicit_ssl_for_port_465(self):
+        s = load_settings(EMAIL_HOST='mail.example.com', EMAIL_PORT='465', EMAIL_USE_SSL='True', EMAIL_USE_TLS='False')
+        self.assertEqual(s.EMAIL_PORT, 465)
+        self.assertTrue(s.EMAIL_USE_SSL)
+        self.assertFalse(s.EMAIL_USE_TLS)
+
+    def test_ssl_turns_off_starttls_even_by_default(self):
+        s = load_settings(EMAIL_HOST='mail.example.com', EMAIL_PORT='465', EMAIL_USE_SSL='True')
+        self.assertTrue(s.EMAIL_USE_SSL)
+        self.assertFalse(s.EMAIL_USE_TLS)
 
     def test_smtp_overrides(self):
         s = load_settings(EMAIL_HOST='smtp.example.com', EMAIL_PORT='25', EMAIL_USE_TLS='False')
