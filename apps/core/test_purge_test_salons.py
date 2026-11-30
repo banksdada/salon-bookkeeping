@@ -52,3 +52,20 @@ class PurgeKeepTests(TestCase):
         call_command('purge_test_salons', '--confirm', '--keep', 'sharon@example.com', stdout=StringIO())
         self.assertTrue(Tenant.objects.filter(id=tenant.id).exists())
         self.assertTrue(User.objects.filter(id=user.id).exists())
+
+
+class PurgeProtectedRecordsTests(TestCase):
+    def test_removes_salon_with_transactions_without_protect_error(self):
+        from datetime import date
+        from decimal import Decimal
+        from apps.salon.models import HMRCCategory, Transaction
+        make_salon('Owner Two', 'owner2@example.com', superuser=True)
+        tenant, user = make_salon('Busy Salon', 'busy@example.com')
+        category = HMRCCategory.objects.create(tenant=tenant, name='Retail Stock')
+        Transaction.objects.create(
+            tenant=tenant, beautician=user, amount=Decimal('10.00'),
+            date=date(2026, 11, 1), category=category,
+        )
+        call_command('purge_test_salons', '--confirm', stdout=StringIO())
+        self.assertFalse(Tenant.objects.filter(id=tenant.id).exists())
+        self.assertFalse(User.objects.filter(id=user.id).exists())

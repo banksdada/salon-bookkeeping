@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.db import transaction
 from django.db.models import Q
 from django.core.management.base import BaseCommand
 
@@ -49,8 +50,12 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING('Dry run only. Re-run with --confirm to delete.'))
             return
 
-        user_count = users.count()
+        user_ids = list(users.values_list('pk', flat=True))
         tenant_count = tenants.count()
-        users.delete()
-        tenants.delete()
+        # Salons first: their transactions and expenses cascade away, which
+        # frees the protected links to the users. All or nothing.
+        with transaction.atomic():
+            tenants.delete()
+            User.objects.filter(pk__in=user_ids).delete()
+        user_count = len(user_ids)
         self.stdout.write(self.style.SUCCESS(f'Removed {tenant_count} salon(s) and {user_count} user(s).'))
