@@ -11,6 +11,7 @@ from django.urls import reverse_lazy
 from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist
 from apps.frontend.utils import TenantMixin
+from apps.payments.access import WriteRequiresAccessMixin, recent_only
 from apps.frontend.forms import SignupForm, TransactionForm, ExpenseForm
 from apps.core.models import Profile
 from apps.payments.models import PricingTier, TenantSubscription
@@ -50,6 +51,10 @@ class DashboardView(TenantMixin, TemplateView):
         context['total_income'] = total_income
         context['total_expenses'] = total_expenses
         context['net_profit'] = total_income - total_expenses
+        from apps.reporting.models import TaxSetAsideTracker
+        tracker = TaxSetAsideTracker.objects.filter(
+            tenant=tenant, year_month=timezone.now().strftime('%Y-%m')).first()
+        context['tax_set_aside_month'] = tracker.tax_set_aside if tracker else 0
         context['recent_transactions'] = transactions[:10]
         context['greeting_name'] = (
             self.request.user.first_name or self.request.user.username.split('@')[0]
@@ -66,10 +71,10 @@ class TransactionListView(TenantMixin, ListView):
 
     def get_queryset(self):
         tenant = self.request.user.profile.tenant
-        return Transaction.objects.filter(tenant=tenant).order_by('-date')
+        return recent_only(Transaction.objects.filter(tenant=tenant), 'date', self.request).order_by('-date')
 
 
-class TransactionCreateView(TenantMixin, CreateView):
+class TransactionCreateView(WriteRequiresAccessMixin, TenantMixin, CreateView):
     model = Transaction
     form_class = TransactionForm
     template_name = 'authenticated/transactions/create.html'
@@ -89,10 +94,10 @@ class ExpenseListView(TenantMixin, ListView):
 
     def get_queryset(self):
         tenant = self.request.user.profile.tenant
-        return Expense.objects.filter(tenant=tenant).order_by('-date')
+        return recent_only(Expense.objects.filter(tenant=tenant), 'date', self.request).order_by('-date')
 
 
-class ExpenseCreateView(TenantMixin, CreateView):
+class ExpenseCreateView(WriteRequiresAccessMixin, TenantMixin, CreateView):
     model = Expense
     form_class = ExpenseForm
     template_name = 'authenticated/expenses/create.html'

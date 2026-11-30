@@ -23,6 +23,7 @@
         </div>
         <div class="ledger-side">
             <div class="ledger-row"><span>Money in</span><strong>£{{ total_income|floatformat:2 }}</strong></div>
+            <div class="ledger-row"><span>Set aside for tax this month</span><strong>£{{ tax_set_aside_month|floatformat:2 }}</strong></div>
             <div class="ledger-row"><span>Money out</span><strong>£{{ total_expenses|floatformat:2 }}</strong></div>
             <div class="ledger-row ledger-row--link"><a href="{% url 'reporting:dashboard' %}">See your reports</a></div>
         </div>

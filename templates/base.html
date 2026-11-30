@@ -68,6 +68,7 @@
                 <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
             {% endfor %}
         {% endif %}
+        {% if has_full_access is False %}<div class="alert alert-warning" role="alert">Your free trial has ended. You can still see your records. <a href="/api/payments/methods/">Add a card and subscribe</a> to keep making changes.</div>{% endif %}
         {% block content %}{% endblock %}
     </div>
     {% endblock %}

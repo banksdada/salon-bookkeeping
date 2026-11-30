@@ -1,3 +1,4 @@
+from apps.payments.access import WriteRequiresAccess, FullAccessRequired
 from rest_framework import viewsets, permissions, views, status
 from rest_framework.response import Response
 from django.http import HttpResponse
@@ -9,7 +10,7 @@ from apps.salon.exports import export_csv
 
 class AppointmentViewSet(viewsets.ModelViewSet):
     serializer_class = AppointmentSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, WriteRequiresAccess]
 
     def get_queryset(self):
         return Appointment.objects.filter(tenant__id=self.request.META.get('HTTP_X_TENANT_ID'))
@@ -20,7 +21,7 @@ class AppointmentViewSet(viewsets.ModelViewSet):
 
 class ClientViewSet(viewsets.ModelViewSet):
     serializer_class = ClientSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, WriteRequiresAccess]
 
     def get_queryset(self):
         return Client.objects.filter(tenant__id=self.request.META.get('HTTP_X_TENANT_ID'))
@@ -31,7 +32,7 @@ class ClientViewSet(viewsets.ModelViewSet):
 
 class ServiceViewSet(viewsets.ModelViewSet):
     serializer_class = ServiceSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, WriteRequiresAccess]
 
     def get_queryset(self):
         return Service.objects.filter(tenant__id=self.request.META.get('HTTP_X_TENANT_ID'))
@@ -42,7 +43,7 @@ class ServiceViewSet(viewsets.ModelViewSet):
 
 class HMRCCategoryViewSet(viewsets.ModelViewSet):
     serializer_class = HMRCCategorySerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, WriteRequiresAccess]
 
     def get_queryset(self):
         tenant_id = self.request.META.get('HTTP_X_TENANT_ID')
@@ -55,7 +56,7 @@ class HMRCCategoryViewSet(viewsets.ModelViewSet):
 
 class TransactionViewSet(viewsets.ModelViewSet):
     serializer_class = TransactionSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, WriteRequiresAccess]
 
     def get_queryset(self):
         tenant_id = self.request.META.get('HTTP_X_TENANT_ID')
@@ -97,7 +98,7 @@ class TotalsView(views.APIView):
 
 
 class ExportView(views.APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, FullAccessRequired]
 
     def get(self, request):
         from apps.tenants.models import Tenant
@@ -128,7 +129,7 @@ class ExportView(views.APIView):
             )
 
 class TaxSetAsideView(views.APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, FullAccessRequired]
     
     def get(self, request):
         from apps.tenants.models import Tenant

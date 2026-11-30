@@ -1,3 +1,4 @@
+from apps.payments.access import FullAccessRequiredMixin
 from django.http import JsonResponse
 from django.views.generic import TemplateView
 
@@ -22,7 +23,7 @@ class ReportJsonMixin:
         return super().render_to_response(context, **response_kwargs)
 
 
-class ReportsDashboardView(TenantMixin, ReportJsonMixin, TemplateView):
+class ReportsDashboardView(FullAccessRequiredMixin, TenantMixin, ReportJsonMixin, TemplateView):
     template_name = 'authenticated/reports/dashboard.html'
 
     def get_context_data(self, **kwargs):
@@ -50,7 +51,7 @@ class ReportsDashboardView(TenantMixin, ReportJsonMixin, TemplateView):
         }
 
 
-class ProfitLossView(TenantMixin, ReportJsonMixin, TemplateView):
+class ProfitLossView(FullAccessRequiredMixin, TenantMixin, ReportJsonMixin, TemplateView):
     template_name = 'authenticated/reports/profit_loss.html'
 
     def get_context_data(self, **kwargs):
@@ -76,7 +77,7 @@ class ProfitLossView(TenantMixin, ReportJsonMixin, TemplateView):
         }
 
 
-class MarginsView(TenantMixin, ReportJsonMixin, TemplateView):
+class MarginsView(FullAccessRequiredMixin, TenantMixin, ReportJsonMixin, TemplateView):
     template_name = 'authenticated/reports/margins.html'
 
     def get_context_data(self, **kwargs):
@@ -105,7 +106,7 @@ class MarginsView(TenantMixin, ReportJsonMixin, TemplateView):
         }
 
 
-class TaxPlanningView(TenantMixin, ReportJsonMixin, TemplateView):
+class TaxPlanningView(FullAccessRequiredMixin, TenantMixin, ReportJsonMixin, TemplateView):
     template_name = 'authenticated/reports/tax_planning.html'
 
     def get_context_data(self, **kwargs):
@@ -136,7 +137,7 @@ class TaxPlanningView(TenantMixin, ReportJsonMixin, TemplateView):
         }
 
 
-class CashFlowView(TenantMixin, ReportJsonMixin, TemplateView):
+class CashFlowView(FullAccessRequiredMixin, TenantMixin, ReportJsonMixin, TemplateView):
     template_name = 'authenticated/reports/cash_flow.html'
 
     def get_context_data(self, **kwargs):
@@ -171,7 +172,7 @@ class CashFlowView(TenantMixin, ReportJsonMixin, TemplateView):
         }
 
 
-class PerformanceView(TenantMixin, ReportJsonMixin, TemplateView):
+class PerformanceView(FullAccessRequiredMixin, TenantMixin, ReportJsonMixin, TemplateView):
     template_name = 'authenticated/reports/performance.html'
 
     def get_context_data(self, **kwargs):
