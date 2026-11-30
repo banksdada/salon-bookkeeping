@@ -346,11 +346,15 @@ class SubscriptionAdminViewTests(TestCase):
         self.assertEqual(response.status_code, 403)
 
 
+from django.core.cache import cache  # noqa: E402
 from apps.frontend.signup_protection import make_token as make_signup_token  # noqa: E402
 
 
 @override_settings(SIGNUP_INVITE_CODES=['BBU-TEST-1'], SIGNUP_MIN_SECONDS=0)
 class SignupFlowTests(TestCase):
+    def setUp(self):
+        cache.clear()  # sign-up attempts are rate limited per IP
+
     @patch('apps.payments.utils.create_stripe_customer', return_value='cus_signup_test')
     def test_subscription_created_on_signup(self, _mock_customer):
         response = self.client.post('/auth/signup/', {
