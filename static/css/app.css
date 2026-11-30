@@ -429,6 +429,7 @@ a:hover { color: var(--bbu-accent-dark); }
   display: block;
   margin-top: 0.35rem;
   font-size: 0.85rem;
+  color: var(--bbu-accent-dark);
 }
 
 .auth-submit {
@@ -465,3 +466,10 @@ a:hover { color: var(--bbu-accent-dark); }
   }
   .activity-detail { gap: 0.35rem 1rem; }
 }
+
+
+/* Flash messages in the brand palette (Bootstrap's defaults clash with it). */
+.alert-danger { background: #FBE3EA; border-color: var(--bbu-accent); color: var(--bbu-ink); }
+.alert-success { background: var(--bbu-surface); border-color: var(--bbu-hairline-strong); color: var(--bbu-ink); }
+.alert-info { background: var(--bbu-surface); border-color: var(--bbu-hairline-strong); color: var(--bbu-ink); }
+.alert-warning { background: var(--bbu-surface); border-color: var(--bbu-accent); color: var(--bbu-ink); }

@@ -6,7 +6,7 @@
         <h2>Expenses</h2>
     </div>
     <div class="col text-end">
-        <a href="{% url 'frontend:expense_create' %}" class="btn btn-primary">Add Expense</a>
+        <a href="{% url 'frontend:expense_create' %}" class="btn btn-primary">Add an expense</a>
     </div>
 </div>
 <table class="table">
@@ -25,6 +25,13 @@
             <td>{{ expense.category }}</td>
             <td>{{ expense.description }}</td>
             <td>£{{ expense.amount }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4" class="text-center py-4">
+                <p class="mb-2">No expenses yet.</p>
+                <a href="{% url 'frontend:expense_create' %}" class="btn btn-primary btn-sm">Add your first expense</a>
+            </td>
         </tr>
         {% endfor %}
     </tbody>

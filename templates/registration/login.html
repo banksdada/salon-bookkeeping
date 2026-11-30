@@ -27,7 +27,7 @@
                 {% csrf_token %}
                 {% for field in form %}
                 <div class="auth-field">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    <label for="{{ field.id_for_label }}">{% if field.name == 'username' %}Email{% else %}{{ field.label }}{% endif %}</label>
                     {{ field }}
                     {% for error in field.errors %}
                         <span class="text-danger">{{ error }}</span>
@@ -36,6 +36,7 @@
                 {% endfor %}
                 <button type="submit" class="btn btn-primary auth-submit">Log in</button>
             </form>
+            <p class="auth-foot"><a href="{% url 'password_reset' %}">Forgot your password?</a></p>
             <p class="auth-foot">New here? <a href="{% url 'signup' %}">Create an account</a></p>
         </div>
     </section>

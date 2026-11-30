@@ -10,7 +10,10 @@ from apps.frontend import signup_protection
 class SignupForm(forms.Form):
     salon_name = forms.CharField(max_length=255, label='Business name')
     email = forms.EmailField()
-    password = forms.CharField(widget=forms.PasswordInput, min_length=8)
+    password = forms.CharField(
+        widget=forms.PasswordInput, min_length=8,
+        help_text='At least 8 characters.',
+    )
     password_confirm = forms.CharField(widget=forms.PasswordInput)
     invite_code = forms.CharField(
         label='Invite code',
@@ -56,6 +59,12 @@ class TransactionForm(forms.ModelForm):
     class Meta:
         model = Transaction
         fields = ['amount', 'transaction_type', 'category', 'date', 'description']
+        help_texts = {
+            'amount': 'In pounds, for example 25.00.',
+            'transaction_type': 'Income is money in. Deposits and refunds are kept separate from income.',
+            'category': 'For example: Treatments, Products or Rent.',
+            'description': 'Optional. A short note helps when you look back later.',
+        }
         widgets = {
             'amount': forms.NumberInput(attrs={'step': '0.01', 'class': 'form-control'}),
             'transaction_type': forms.Select(attrs={'class': 'form-select'}),
@@ -69,6 +78,11 @@ class ExpenseForm(forms.ModelForm):
     class Meta:
         model = Expense
         fields = ['amount', 'category', 'date', 'description']
+        help_texts = {
+            'amount': 'In pounds, for example 25.00.',
+            'category': 'For example: Stock, Rent or Travel.',
+            'description': 'Optional. A short note helps when you look back later.',
+        }
         widgets = {
             'amount': forms.NumberInput(attrs={'step': '0.01', 'class': 'form-control'}),
             'category': forms.TextInput(attrs={'class': 'form-control'}),

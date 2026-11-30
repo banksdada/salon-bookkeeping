@@ -12,7 +12,7 @@
         <tr>
             <td>{{ row.year_month }}</td>
             <td>£{{ row.net_profit }}</td>
-            <td>{{ row.tax_rate|floatformat:2 }}</td>
+            <td>{% widthratio row.tax_rate 1 100 %}%</td>
             <td>£{{ row.tax_set_aside }}</td>
             <td>{% if row.is_settled %}Yes{% else %}No{% endif %}</td>
         </tr>

@@ -6,7 +6,7 @@
         <h2>Transactions</h2>
     </div>
     <div class="col text-end">
-        <a href="{% url 'frontend:transaction_create' %}" class="btn btn-primary">Add Transaction</a>
+        <a href="{% url 'frontend:transaction_create' %}" class="btn btn-primary">Add a transaction</a>
     </div>
 </div>
 <table class="table">
@@ -23,8 +23,15 @@
         <tr>
             <td>{{ transaction.date }}</td>
             <td>{{ transaction.description }}</td>
-            <td>{{ transaction.transaction_type }}</td>
+            <td>{{ transaction.get_transaction_type_display }}</td>
             <td>£{{ transaction.amount }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4" class="text-center py-4">
+                <p class="mb-2">No transactions yet.</p>
+                <a href="{% url 'frontend:transaction_create' %}" class="btn btn-primary btn-sm">Add your first transaction</a>
+            </td>
         </tr>
         {% endfor %}
     </tbody>

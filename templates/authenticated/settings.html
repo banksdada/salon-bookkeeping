@@ -10,11 +10,11 @@
             <dt class="col-sm-3">Name:</dt>
             <dd class="col-sm-9">{{ user_name }}</dd>
             {% if profile %}
-            <dt class="col-sm-3">Tenant:</dt>
+            <dt class="col-sm-3">Business:</dt>
             <dd class="col-sm-9">{{ profile.tenant.name }}</dd>
             {% endif %}
         </dl>
-        <a href="{% url 'frontend:account_update' %}" class="btn btn-primary">Edit Profile</a>
+        <a href="{% url 'frontend:account_update' %}" class="btn btn-primary">Edit account</a>
     </div>
 </div>
 {% endblock %}
