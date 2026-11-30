@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Assistant{% endblock %}
+{% block content %}
+<div class="form-narrow">
+<h2>Assistant</h2>
+<p>Type one sentence about money in or out. You will see a draft to check before anything is saved.</p>
+
+{% if unavailable %}
+<div class="alert alert-warning" role="alert">The assistant is not available right now. You can still add records on the transaction or expense forms.</div>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Show draft</button>
+</form>
+
+{% if question %}
+<div class="alert alert-info mt-3" role="alert">{{ question }}</div>
+{% endif %}
+
+{% if draft_form %}
+<div class="card mt-4">
+  <div class="card-body">
+    <h3 class="h5">Check this before saving</h3>
+    <form method="post" action="{{ save_url }}">
+        {% csrf_token %}
+        {{ draft_form.as_p }}
+        <button type="submit" class="btn btn-primary">Save</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<h3 class="h5 mt-5">Recent assistant activity</h3>
+{% if events %}
+<ul class="list-unstyled">
+  {% for event in events %}
+  <li>{{ event.created_at|date:"j M Y, H:i" }} &middot; {{ event.get_outcome_display }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">No activity yet.</p>
+{% endif %}
+</div>
+{% endblock %}

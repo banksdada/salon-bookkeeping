@@ -50,6 +50,7 @@
                             <li><a class="dropdown-item" href="{% url 'frontend:expense_list' %}">Expenses</a></li>
                         </ul>
                     </li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'frontend:assistant' %}">Assistant</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'reporting:dashboard' %}">Reports</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'frontend:settings' %}">Settings</a></li>
                     {% if user.is_staff %}

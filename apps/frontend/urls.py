@@ -1,4 +1,5 @@
 from django.urls import path
+from apps.assistant.views import AssistantView
 from apps.frontend.views import (
     DashboardView,
     HelpView,
@@ -24,6 +25,7 @@ urlpatterns = [
     path('expenses/create/', ExpenseCreateView.as_view(), name='expense_create'),
     path('settings/', SettingsView.as_view(), name='settings'),
     path('help/', HelpView.as_view(), name='help'),
+    path('assistant/', AssistantView.as_view(), name='assistant'),
     path('terms/', TermsView.as_view(), name='terms'),
     path('account/delete/', AccountDeleteView.as_view(), name='account_delete'),
     path('account/closed/', AccountClosedView.as_view(), name='account_closed'),

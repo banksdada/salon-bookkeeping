@@ -6,6 +6,9 @@ same parse() method and is only switched on after a data processing agreement.
 """
 import re
 
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
+
 EXPENSE_WORDS = {'bought', 'spent', 'paid', 'bill', 'invoice', 'stock', 'rent', 'fee', 'fees'}
 
 
@@ -21,3 +24,13 @@ class StandInModel:
             'category': category,
             'description': '',
         }
+
+
+def get_model():
+    """Return the model the settings choose. A live provider is refused until its agreement is signed."""
+    provider = getattr(settings, 'ASSISTANT_PROVIDER', 'standin')
+    if provider == 'standin':
+        return StandInModel()
+    if not getattr(settings, 'ASSISTANT_DPA_SIGNED', False):
+        raise ImproperlyConfigured('A live assistant provider needs a signed data processing agreement.')
+    raise ImproperlyConfigured(f"Assistant provider '{provider}' is not built yet.")
