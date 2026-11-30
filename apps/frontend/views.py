@@ -58,24 +58,10 @@ class DashboardView(TenantMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         tenant = context['tenant']
 
-        # Calculate totals for dashboard
+        # Totals are cached per salon and refresh when a transaction or expense changes.
+        from apps.frontend.dashboard_totals import dashboard_totals
+        context.update(dashboard_totals(tenant, timezone.now().date()))
         transactions = Transaction.objects.filter(tenant=tenant)
-
-        # Sum income transactions
-        income_transactions = transactions.filter(transaction_type='INCOME')
-        total_income = sum(t.amount for t in income_transactions)
-
-        # Sum expense transactions
-        expense_transactions = transactions.filter(transaction_type='EXPENSE')
-        total_expenses = sum(e.amount for e in expense_transactions)
-
-        context['total_income'] = total_income
-        context['total_expenses'] = total_expenses
-        context['net_profit'] = total_income - total_expenses
-        from apps.reporting.tax import tax_totals, tax_year_for
-        current_year = tax_year_for(timezone.now().date())
-        context['tax_pot_year'] = current_year
-        context['tax_pot'] = tax_totals(tenant, current_year)
         context['recent_transactions'] = transactions[:10]
         context['greeting_name'] = (
             self.request.user.first_name or self.request.user.username.split('@')[0]

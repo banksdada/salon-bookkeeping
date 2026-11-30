@@ -1,4 +1,4 @@
-from django.db.models.signals import post_delete
+from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 from django.db import models
 from django.contrib.auth.models import User
@@ -246,3 +246,11 @@ def remove_receipt_file(sender, instance, **kwargs):
     """A receipt file goes when its expense goes."""
     if instance.receipt:
         instance.receipt.delete(save=False)
+
+
+@receiver([post_save, post_delete], sender=Transaction)
+@receiver([post_save, post_delete], sender=Expense)
+def refresh_dashboard_totals(sender, instance, **kwargs):
+    """A changed entry makes the salon's cached totals stale."""
+    from apps.salon.cache_version import bump
+    bump(instance.tenant_id)
