@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block nav %}{% endblock %}
+{% block title %}Page not found - Beauty Booked Up{% endblock %}
+{% block layout %}
+<main class="auth-split">
+    <section class="auth-photo" aria-label="Beauty Booked Up">
+        <img src="{% static 'img/login-welcome.jpg' %}" alt="A therapist welcomes a client into a bright beauty studio">
+        <div class="auth-photo-copy">
+            <img class="auth-photo-logo" src="{% static 'img/logo.jpg' %}" alt="">
+            <h1>Your books are still here.</h1>
+            <p>Head back to your dashboard to carry on.</p>
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-panel-inner">
+            <h2>We can't find that page.</h2>
+            <p class="auth-foot">The link may have changed.</p>
+            <a class="btn btn-primary auth-submit d-block text-center" href="{% url 'frontend:dashboard' %}">Back to the dashboard</a>
+        </div>
+    </section>
+</main>
+{% endblock %}

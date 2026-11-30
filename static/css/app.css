@@ -20,6 +20,9 @@
   --bbu-accent: #C4325B;
   --bbu-accent-dark: #9E2448;
   --bbu-accent-ink: #FFFFFF;
+  --bbu-hairline: rgba(26, 20, 23, 0.12);
+  --bbu-hairline-strong: rgba(26, 20, 23, 0.22);
+  --bbu-shadow-color: 342 38% 14%;
   --bbu-font-display: "Archivo", system-ui, sans-serif;
   --bbu-font-text: "Geist", system-ui, sans-serif;
 }
@@ -40,7 +43,7 @@ a:hover { color: var(--bbu-accent-dark); }
 
 .navbar {
   background: var(--bbu-accent) !important;
-  box-shadow: 0 2px 12px rgba(26, 20, 23, 0.12);
+  box-shadow: 0 2px 12px hsl(var(--bbu-shadow-color) / 0.12);
 }
 
 .navbar-brand img {
@@ -62,7 +65,7 @@ a:hover { color: var(--bbu-accent-dark); }
 }
 
 .navbar .dropdown-menu {
-  border: 1px solid var(--bbu-surface);
+  border: 1px solid var(--bbu-hairline);
   box-shadow: 0 8px 24px rgba(26, 20, 23, 0.12);
 }
 
@@ -115,12 +118,12 @@ a:hover { color: var(--bbu-accent-dark); }
   font-weight: 600;
   border-bottom: 2px solid var(--bbu-accent);
 }
-.table > :not(caption) > * > * { border-bottom-color: var(--bbu-surface); }
+.table > :not(caption) > * > * { border-bottom-color: var(--bbu-hairline); }
 
 .card {
-  border: 1px solid var(--bbu-surface);
+  border: 1px solid var(--bbu-hairline);
   border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(26, 20, 23, 0.06), 0 12px 28px -10px rgba(26, 20, 23, 0.10);
+  box-shadow: 0 2px 6px hsl(var(--bbu-shadow-color) / 0.06), 0 12px 28px -10px hsl(var(--bbu-shadow-color) / 0.10);
 }
 
 .card .card-subtitle {
@@ -187,7 +190,7 @@ a:hover { color: var(--bbu-accent-dark); }
   display: grid;
   grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
   background: #FFFFFF;
-  border: 1px solid var(--bbu-surface);
+  border: 1px solid var(--bbu-hairline);
   border-radius: 4px;
 }
 
@@ -221,7 +224,7 @@ a:hover { color: var(--bbu-accent-dark); }
 
 .ledger-side {
   padding: 2.5rem 2rem;
-  border-left: 1px solid var(--bbu-surface);
+  border-left: 1px solid var(--bbu-hairline);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -233,7 +236,7 @@ a:hover { color: var(--bbu-accent-dark); }
   justify-content: space-between;
   gap: 1rem;
   padding: 0.9rem 0;
-  border-bottom: 1px solid var(--bbu-surface);
+  border-bottom: 1px solid var(--bbu-hairline);
   color: var(--bbu-ink-soft);
 }
 
@@ -258,7 +261,7 @@ a:hover { color: var(--bbu-accent-dark); }
   justify-content: space-between;
   gap: 1rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid var(--bbu-ink);
+  border-bottom: 1px solid var(--bbu-hairline-strong);
 }
 
 .activity-head h2 {
@@ -280,7 +283,7 @@ a:hover { color: var(--bbu-accent-dark); }
   align-items: center;
   gap: 1rem;
   padding: 1rem 0;
-  border-bottom: 1px solid var(--bbu-surface);
+  border-bottom: 1px solid var(--bbu-hairline);
 }
 
 .activity-marker {
@@ -409,7 +412,7 @@ a:hover { color: var(--bbu-accent-dark); }
 .auth-field input {
   width: 100%;
   padding: 0.75rem 0.9rem;
-  border: 1px solid var(--bbu-surface);
+  border: 1px solid var(--bbu-hairline);
   border-radius: 4px;
   background: #FFFFFF;
   color: var(--bbu-ink);

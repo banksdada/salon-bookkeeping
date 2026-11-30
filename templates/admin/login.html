@@ -1,0 +1,27 @@
+{% extends 'registration/auth_card.html' %}
+
+{% block title %}Admin sign in - Beauty Booked Up{% endblock %}
+{% block photo_title %}Behind the books.{% endblock %}
+{% block photo_text %}The admin area for Beauty Booked Up.{% endblock %}
+
+{% block auth_content %}
+<h2>Admin sign in</h2>
+{% if form.errors %}
+    <div class="alert alert-danger" role="alert">Those details didn't match. Try again.</div>
+{% endif %}
+<form method="post" action="{% url 'admin:login' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% for field in form %}
+    <div class="auth-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}
+            <span class="text-danger">{{ error }}</span>
+        {% endfor %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary auth-submit">Sign in</button>
+</form>
+<p class="auth-foot"><a href="{% url 'login' %}">Back to the app</a></p>
+{% endblock %}

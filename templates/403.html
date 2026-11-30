@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block nav %}{% endblock %}
+{% block title %}Not available - Beauty Booked Up{% endblock %}
+{% block layout %}
+<main class="auth-split">
+    <section class="auth-photo" aria-label="Beauty Booked Up">
+        <img src="{% static 'img/login-welcome.jpg' %}" alt="A therapist welcomes a client into a bright beauty studio">
+        <div class="auth-photo-copy">
+            <img class="auth-photo-logo" src="{% static 'img/logo.jpg' %}" alt="">
+            <h1>Back to what you do best.</h1>
+            <p>Your dashboard is just a click away.</p>
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-panel-inner">
+            <h2>This area isn't available to you.</h2>
+            <p class="auth-foot">Ask an administrator if you need access.</p>
+            <a class="btn btn-primary auth-submit d-block text-center" href="{% url 'frontend:dashboard' %}">Back to the dashboard</a>
+        </div>
+    </section>
+</main>
+{% endblock %}

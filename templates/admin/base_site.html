@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Beauty Booked Up admin{% endblock %}
+
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">Beauty Booked Up admin</a></h1>
+{% endblock %}
+
+{% block footer %}
+<div id="footer">Beauty Booked Up</div>
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+  :root { --bbu-accent: #C4325B; --bbu-ink: #1A1417; --bbu-canvas: #F8F5F1; }
+  #header { background: var(--bbu-accent) !important; color: #FFFFFF !important; }
+  #branding h1, #branding h1 a:link, #branding h1 a:visited { color: #FFFFFF !important; font-family: Archivo, sans-serif; }
+  #user-tools, #user-tools a:link, #user-tools a:visited { color: #FFFFFF !important; }
+  .module h2, .module caption, .inline-group h2 { background: var(--bbu-ink) !important; }
+  a:link, a:visited { color: var(--bbu-accent) !important; }
+  .button, input[type=submit], input[type=button] { background: var(--bbu-accent) !important; border-color: #9E2448 !important; color: #FFFFFF !important; }
+  .button:hover, input[type=submit]:hover { background: #9E2448 !important; }
+  body { background: var(--bbu-canvas) !important; }
+</style>
+{% endblock %}

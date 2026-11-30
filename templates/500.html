@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block nav %}{% endblock %}
+{% block title %}Just a moment - Beauty Booked Up{% endblock %}
+{% block layout %}
+<main class="auth-split">
+    <section class="auth-photo" aria-label="Beauty Booked Up">
+        <img src="{% static 'img/login-welcome.jpg' %}" alt="A therapist welcomes a client into a bright beauty studio">
+        <div class="auth-photo-copy">
+            <img class="auth-photo-logo" src="{% static 'img/logo.jpg' %}" alt="">
+            <h1>Give it a moment.</h1>
+            <p>Your books will be waiting when you're ready.</p>
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-panel-inner">
+            <h2>Something's not right just now.</h2>
+            <p class="auth-foot">Try again in a moment.</p>
+            <a class="btn btn-primary auth-submit d-block text-center" href="{% url 'frontend:dashboard' %}">Back to the dashboard</a>
+        </div>
+    </section>
+</main>
+{% endblock %}

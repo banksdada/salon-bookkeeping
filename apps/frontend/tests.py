@@ -126,3 +126,26 @@ class FrontendViewTests(TestCase):
 
         # Should get 403 Forbidden, not 500 error
         self.assertEqual(response.status_code, 403)
+
+
+class AdminBrandingTests(TestCase):
+    def test_admin_login_uses_brand_layout(self):
+        response = self.client.get('/admin/login/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'auth-split')
+        self.assertNotContains(response, 'Django administration')
+
+    def test_admin_logout_uses_brand_layout(self):
+        admin_user = User.objects.create_superuser('admin', 'admin@example.com', 'pw')
+        self.client.force_login(admin_user)
+        response = self.client.get('/admin/logout/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'auth-split')
+        self.assertNotContains(response, 'Thanks for spending some quality time')
+
+    def test_admin_index_uses_brand_name(self):
+        admin_user = User.objects.create_superuser('admin', 'admin@example.com', 'pw')
+        self.client.force_login(admin_user)
+        response = self.client.get('/admin/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Beauty Booked Up admin')
