@@ -9,6 +9,10 @@ SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-dev-key-for-testing-only")
 # Sign-up is invite-only. Comma-separated codes from the environment; with
 # none set, nobody can create an account through the sign-up form.
 ASSISTANT_PROVIDER = os.getenv("ASSISTANT_PROVIDER", "standin").strip()
+ASSISTANT_MINIMAX_API_KEY = os.getenv("ASSISTANT_MINIMAX_API_KEY", "")
+ASSISTANT_MINIMAX_BASE_URL = os.getenv("ASSISTANT_MINIMAX_BASE_URL", "https://api.minimax.io/anthropic/v1")
+ASSISTANT_MINIMAX_MODEL = os.getenv("ASSISTANT_MINIMAX_MODEL", "MiniMax-M3")
+ASSISTANT_TEST_ONLY = os.getenv("ASSISTANT_TEST_ONLY", "false").strip().lower() in ("true", "1", "yes")
 ASSISTANT_DPA_SIGNED = os.getenv("ASSISTANT_DPA_SIGNED", "false").strip().lower() in ("true", "1", "yes")
 
 SIGNUP_INVITE_CODES = [c.strip() for c in os.getenv("SIGNUP_INVITE_CODES", "").split(",") if c.strip()]
