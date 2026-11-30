@@ -23,6 +23,10 @@ class SignupForm(forms.Form):
             'tabindex': '-1', 'autocomplete': 'off', 'aria-hidden': 'true',
         }),
     )
+    # Signed render time; a callable initial gives every rendered form a fresh token.
+    form_token = forms.CharField(
+        required=False, widget=forms.HiddenInput, initial=signup_protection.make_token,
+    )
 
     def clean_invite_code(self):
         code = self.cleaned_data['invite_code'].strip()
@@ -40,6 +44,8 @@ class SignupForm(forms.Form):
     def clean(self):
         cleaned_data = super().clean()
         if signup_protection.honeypot_triggered(cleaned_data.get(signup_protection.HONEYPOT_FIELD)):
+            raise forms.ValidationError(signup_protection.REJECTED_MESSAGE)
+        if not signup_protection.token_is_acceptable(cleaned_data.get(signup_protection.TOKEN_FIELD)):
             raise forms.ValidationError(signup_protection.REJECTED_MESSAGE)
         if cleaned_data.get('password') != cleaned_data.get('password_confirm'):
             self.add_error('password_confirm', 'Passwords do not match.')

@@ -346,7 +346,10 @@ class SubscriptionAdminViewTests(TestCase):
         self.assertEqual(response.status_code, 403)
 
 
-@override_settings(SIGNUP_INVITE_CODES=['BBU-TEST-1'])
+from apps.frontend.signup_protection import make_token as make_signup_token  # noqa: E402
+
+
+@override_settings(SIGNUP_INVITE_CODES=['BBU-TEST-1'], SIGNUP_MIN_SECONDS=0)
 class SignupFlowTests(TestCase):
     @patch('apps.payments.utils.create_stripe_customer', return_value='cus_signup_test')
     def test_subscription_created_on_signup(self, _mock_customer):
@@ -356,6 +359,7 @@ class SignupFlowTests(TestCase):
             'password': 'secure123',
             'password_confirm': 'secure123',
             'invite_code': 'BBU-TEST-1',
+            'form_token': make_signup_token(),
         })
         self.assertEqual(response.status_code, 302)
 
@@ -374,6 +378,7 @@ class SignupFlowTests(TestCase):
             'password': 'secure123',
             'password_confirm': 'different123',
             'invite_code': 'BBU-TEST-1',
+            'form_token': make_signup_token(),
         })
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username='another@example.com').exists())
@@ -393,6 +398,7 @@ class SignupFlowTests(TestCase):
             'password': 'secure123',
             'password_confirm': 'secure123',
             'invite_code': invite_code,
+            'form_token': make_signup_token(),
         }
 
     def test_signup_rejected_without_invite_code(self):
