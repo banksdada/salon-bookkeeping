@@ -14,3 +14,8 @@ class HelpGuideCoversNewFeaturesTests(TestCase):
         for heading in ['Supplier bills', 'Client invoices', 'Email to client', 'My business details',
                         'Receipts', 'Staff and paydays', "Owner's drawings", 'Download my data']:
             self.assertContains(response, heading)
+
+    def test_help_guide_explains_calendar_features(self):
+        response = self.client.get(reverse('frontend:help'))
+        for heading in ['Calendar and appointments', 'Team calendars', 'Calendar page']:
+            self.assertContains(response, heading)
