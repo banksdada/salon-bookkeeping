@@ -1,6 +1,7 @@
 from django.urls import path
 from apps.assistant.views import AssistantView
 from apps.frontend.views import DataExportView, ReceiptView
+from apps.frontend.business_views import BusinessProfileView
 from apps.frontend.invoice_views import InvoiceCreateView, InvoiceDeleteView, InvoiceListView, InvoicePayView, InvoicePrintView
 from apps.frontend.bill_views import BillCreateView, BillDeleteView, BillListView, BillPayView
 from apps.frontend.staff_views import (
@@ -49,6 +50,7 @@ urlpatterns = [
     path('services/quick-create/', ServiceQuickCreateView.as_view(), name='service_quick_create'),
     path('staff/', StaffListView.as_view(), name='staff_list'),
     path('bills/', BillListView.as_view(), name='bill_list'),
+    path('business/', BusinessProfileView.as_view(), name='business_profile'),
     path('invoices/', InvoiceListView.as_view(), name='invoice_list'),
     path('invoices/new/', InvoiceCreateView.as_view(), name='invoice_create'),
     path('invoices/<int:pk>/', InvoicePrintView.as_view(), name='invoice_print'),

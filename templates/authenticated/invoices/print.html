@@ -1,26 +1,67 @@
-{% extends "base.html" %}
-{% block title %}{{ invoice.reference }}{% endblock %}
-{% block content %}
-<div class="invoice-print">
-  <h2>Invoice {{ invoice.reference }}</h2>
-  <p>
-    <strong>To:</strong> {{ invoice.client_name }}{% if invoice.client_email %} ({{ invoice.client_email }}){% endif %}<br>
-    <strong>Issued:</strong> {{ invoice.issue_date|date:"j M Y" }}
-    {% if invoice.due_date %}<br><strong>Due:</strong> {{ invoice.due_date|date:"j M Y" }}{% endif %}
-  </p>
-  <table class="table">
-    <thead><tr><th>Description</th><th class="text-end">Amount</th></tr></thead>
+{% load static %}<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <title>Invoice {{ invoice.reference }}</title>
+  <style>
+    @page { margin: 18mm; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #222; margin: 0; }
+    .invoice { max-width: 720px; margin: 0 auto; padding: 24px; }
+    .header { display: flex; justify-content: space-between; gap: 24px; border-bottom: 2px solid #333; padding-bottom: 16px; }
+    .business-name { font-size: 22px; font-weight: bold; }
+    .muted { color: #555; font-size: 13px; white-space: pre-line; }
+    .meta { text-align: right; font-size: 14px; }
+    h1 { font-size: 26px; margin: 24px 0 8px; }
+    .to { margin: 16px 0 24px; font-size: 14px; white-space: pre-line; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid #ddd; text-align: left; }
+    th.amount, td.amount { text-align: right; }
+    tfoot th { border-top: 2px solid #333; border-bottom: none; }
+    .payment { margin-top: 28px; font-size: 14px; }
+    .paid { margin-top: 16px; font-weight: bold; }
+    .actions { text-align: center; margin: 16px; font-size: 14px; }
+    @media print { .actions { display: none; } }
+  </style>
+</head>
+<body>
+<div class="invoice">
+  <div class="header">
+    <div>
+      <div class="business-name">{{ business_name }}</div>
+      <div class="muted">{{ business_address }}{% if business_phone %}
+{{ business_phone }}{% endif %}{% if business_email %}
+{{ business_email }}{% endif %}</div>
+    </div>
+    <div class="meta">
+      <strong>Invoice {{ invoice.reference }}</strong><br>
+      Issued {{ invoice.issue_date|date:"j M Y" }}{% if invoice.due_date %}<br>Due {{ invoice.due_date|date:"j M Y" }}{% endif %}
+    </div>
+  </div>
+
+  <h1>Invoice {{ invoice.reference }}</h1>
+  <div class="to"><strong>To</strong>
+{{ invoice.client_name }}{% if invoice.client_email %}
+{{ invoice.client_email }}{% endif %}</div>
+
+  <table>
+    <thead><tr><th>Description</th><th class="amount">Amount</th></tr></thead>
     <tbody>
     {% for line in lines %}
-      <tr><td>{{ line.description }}</td><td class="text-end">£{{ line.amount }}</td></tr>
+      <tr><td>{{ line.description }}</td><td class="amount">£{{ line.amount }}</td></tr>
     {% endfor %}
     </tbody>
-    <tfoot><tr><th>Total</th><th class="text-end">£{{ invoice.total }}</th></tr></tfoot>
+    <tfoot><tr><th>Total</th><th class="amount">£{{ invoice.total }}</th></tr></tfoot>
   </table>
-  {% if invoice.status == 'PAID' %}<p><strong>Paid</strong> {{ invoice.paid_date|date:"j M Y" }}</p>{% endif %}
+
+  {% if invoice.status == 'PAID' %}
+    <div class="paid">Paid on {{ invoice.paid_date|date:"j M Y" }}. Thank you.</div>
+  {% elif bank_details %}
+    <div class="payment"><strong>How to pay</strong><br>{{ bank_details|linebreaksbr }}</div>
+  {% endif %}
 </div>
-<p class="d-print-none">
-  <button class="btn btn-outline-primary" onclick="window.print()">Print</button>
+<div class="actions">
+  <button onclick="window.print()">Print or save as PDF</button>
   <a href="{% url 'frontend:invoice_list' %}">Back to invoices</a>
-</p>
-{% endblock %}
+</div>
+</body>
+</html>

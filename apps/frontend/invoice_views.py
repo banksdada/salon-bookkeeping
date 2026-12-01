@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from apps.frontend.invoice_forms import ClientInvoiceForm, ClientInvoiceLineFormSet
 from apps.payments.access import WriteRequiresAccessMixin
-from apps.salon.models import ClientInvoice, Transaction, TransactionType
+from apps.salon.models import BusinessProfile, ClientInvoice, Transaction, TransactionType
 
 
 def _tenant(request):
@@ -62,7 +62,17 @@ class InvoicePrintView(LoginRequiredMixin, View):
 
     def get(self, request, pk):
         invoice = get_object_or_404(ClientInvoice, tenant=_tenant(request), pk=pk)
-        return render(request, self.template_name, {'invoice': invoice, 'lines': invoice.lines.all()})
+        profile = BusinessProfile.objects.filter(tenant=invoice.tenant).first()
+        context = {
+            'invoice': invoice,
+            'lines': invoice.lines.all(),
+            'business_name': profile.business_name if profile else invoice.tenant.name,
+            'business_address': profile.address if profile else '',
+            'business_phone': profile.phone if profile else '',
+            'business_email': profile.email if profile else '',
+            'bank_details': profile.bank_details if profile else '',
+        }
+        return render(request, self.template_name, context)
 
 
 class InvoicePayView(LoginRequiredMixin, WriteRequiresAccessMixin, View):

@@ -307,7 +307,9 @@ class ClientInvoice(TenantModel):
 
     @property
     def reference(self):
-        return f'INV-{self.number:04d}'
+        profile = BusinessProfile.objects.filter(tenant_id=self.tenant_id).first()
+        prefix = profile.invoice_prefix if profile else 'INV'
+        return f'{prefix}-{self.number:04d}'
 
     @property
     def total(self):
@@ -318,3 +320,17 @@ class ClientInvoiceLine(models.Model):
     invoice = models.ForeignKey(ClientInvoice, on_delete=models.CASCADE, related_name='lines')
     description = models.CharField(max_length=255)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
+
+
+class BusinessProfile(models.Model):
+    """The salon's own details, printed on its invoices instead of Beauty Booked Up's."""
+    tenant = models.OneToOneField('tenants.Tenant', on_delete=models.CASCADE, related_name='business_profile')
+    business_name = models.CharField(max_length=255)
+    address = models.TextField(blank=True)
+    phone = models.CharField(max_length=50, blank=True)
+    email = models.EmailField(blank=True)
+    invoice_prefix = models.CharField(max_length=10, default='INV')
+    bank_details = models.TextField(blank=True, help_text='Shown on invoices so clients know how to pay.')
+
+    def __str__(self):
+        return self.business_name
