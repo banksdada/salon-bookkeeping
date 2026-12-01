@@ -73,7 +73,7 @@ class LegalLinksTests(TestCase):
 class WordmarkTests(TestCase):
     def test_wordmark_is_on_public_pages(self):
         response = self.client.get(reverse('login'))
-        self.assertContains(response, 'BEAUTYBOOKEDUP')
+        self.assertContains(response, '<tspan class="wm-beauty">BEAUTY</tspan>')
         self.assertContains(response, 'textLength="1000"')
 
 
