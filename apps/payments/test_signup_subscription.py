@@ -17,7 +17,7 @@ class SignupStartsAStripeSubscriptionTests(TestCase):
     def setUp(self):
         self.tenant, _ = make_account()
         self.tier = PricingTier.objects.create(
-            name='Starter', price_per_month=Decimal('31.50'),
+            name='Full Chair', price_per_month=Decimal('31.50'),
             stripe_product_id='prod_real', stripe_price_id='price_real_3150')
 
     @patch('apps.payments.utils.create_subscription_with_trial', return_value=MagicMock(id='sub_123'))
@@ -32,23 +32,23 @@ class SignupStartsAStripeSubscriptionTests(TestCase):
     @override_settings(SIGNUP_MIN_SECONDS=0)
     @patch('apps.payments.utils.create_subscription_with_trial', return_value=MagicMock(id='sub_1'))
     @patch('apps.payments.utils.create_stripe_customer', return_value='cus_signup')
-    def test_new_signup_creates_the_starter_tier_at_31_50_pounds(self, _cust, _trial):
+    def test_new_signup_creates_the_full_chair_tier_at_31_50_pounds(self, _cust, _trial):
         cache.clear()
-        PricingTier.objects.filter(name='Starter').delete()
+        PricingTier.objects.filter(name='Full Chair').delete()
         self.client.post('/auth/signup/', {
             'salon_name': 'Price Salon', 'email': 'price@example.com',
             'password': 'secure123', 'password_confirm': 'secure123',
             'invite_code': '', 'form_token': make_token(), 'accept_terms': 'on',
         })
         self.assertTrue(User.objects.filter(username='price@example.com').exists())
-        tier = PricingTier.objects.get(name='Starter')
+        tier = PricingTier.objects.get(name='Full Chair')
         self.assertEqual(tier.price_per_month, Decimal('31.50'))
         self.assertTrue(TenantSubscription.objects.filter(stripe_subscription_id='sub_1').exists())
 
 class SignupFailsClosedWhenStripeIsDownTests(TestCase):
     def setUp(self):
         cache.clear()
-        PricingTier.objects.create(name='Starter', price_per_month=Decimal('31.50'),
+        PricingTier.objects.create(name='Full Chair', price_per_month=Decimal('31.50'),
                                    stripe_product_id='prod_real', stripe_price_id='price_real_3150')
 
     @override_settings(SIGNUP_MIN_SECONDS=0)

@@ -67,7 +67,7 @@ print('linked', u.username, 'to', t.name)
 
 1. Put the live Stripe secret key, publishable key and webhook secret into Coolify.
 2. Create a live webhook endpoint in Stripe and use its signing secret.
-3. Replace the placeholder Starter price IDs with the live Stripe price IDs. Until this is done, new sign-ups use placeholder IDs and billing won't work for them.
+3. Replace the placeholder Full Chair price IDs with the live Stripe price IDs. Until this is done, new sign-ups use placeholder IDs and billing won't work for them.
 4. Run one full cycle in test mode first: sign up, the trial, a successful charge and a failed charge.
 
 ## Known issues

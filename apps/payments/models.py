@@ -4,8 +4,8 @@ from apps.tenants.models import Tenant
 
 
 class PricingTier(models.Model):
-    """Subscription pricing tiers: Starter, Professional, Enterprise."""
-    name = models.CharField(max_length=50)  # Starter, Professional, Enterprise
+    """Subscription pricing tiers. The app currently has one: Full Chair (£31.50 a month)."""
+    name = models.CharField(max_length=50)  # Full Chair
     price_per_month = models.DecimalField(max_digits=10, decimal_places=2)  # £31.50 a month
     stripe_product_id = models.CharField(max_length=255, unique=True)
     stripe_price_id = models.CharField(max_length=255, unique=True)

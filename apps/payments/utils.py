@@ -28,7 +28,7 @@ def charge_subscription(subscription_id):
     stripe.Subscription.modify(subscription_id, trial_end='now')
 
 
-def create_subscription_on_signup(tenant, email, pricing_tier_name='Starter', trial_days=7):
+def create_subscription_on_signup(tenant, email, pricing_tier_name='Full Chair', trial_days=7):
     """Create a trial subscription when a user signs up."""
     # Create Stripe customer
     stripe_customer_id = create_stripe_customer(tenant, email)
@@ -37,8 +37,8 @@ def create_subscription_on_signup(tenant, email, pricing_tier_name='Starter', tr
     try:
         tier = PricingTier.objects.get(name=pricing_tier_name)
     except PricingTier.DoesNotExist:
-        # Fallback to Starter if tier doesn't exist
-        tier = PricingTier.objects.get(name='Starter')
+        # Fallback to Full Chair if tier doesn't exist
+        tier = PricingTier.objects.get(name='Full Chair')
 
     # Start the Stripe subscription on the tier's price, so Stripe bills after the trial
     stripe_subscription = create_subscription_with_trial(stripe_customer_id, tier.stripe_price_id,

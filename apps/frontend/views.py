@@ -194,7 +194,7 @@ class AccountUpdateView(TenantMixin, UpdateView):
         return self.request.user
 
 
-SIGNUP_TIER_NAME = 'Starter'  # placeholder until the tier name is chosen
+SIGNUP_TIER_NAME = 'Full Chair'
 
 
 class SignupView(FormView):
