@@ -16,3 +16,10 @@ class AddCardPageTests(TestCase):
         self.assertContains(response, "Stripe('")
         self.assertContains(response, "confirmCardSetup")
         self.assertContains(response, 'seti_secret_1')
+
+    @patch('apps.payments.views.stripe.SetupIntent.create', return_value=MagicMock(client_secret='seti_secret_2'))
+    def test_add_card_page_explains_when_the_card_box_cannot_load(self, _si):
+        _, user = make_account(status='trialing')
+        self.client.force_login(user)
+        response = self.client.get(reverse('payments:method-create'))
+        self.assertContains(response, 'The card box could not load')

@@ -10,8 +10,13 @@
         errors.textContent = 'Card entry is not available right now. Please try again in a few minutes.';
         return;
     }
+    if (typeof Stripe === 'undefined') {
+        errors.textContent = 'The card box could not load. Try a private window, or switch off ad blockers and browser extensions.';
+        return;
+    }
     var stripe = Stripe('{{ stripe_publishable_key }}');
     var card = stripe.elements().create('card');
+    card.on('loaderror', function (event) { errors.textContent = event.error.message; });
     card.mount('#card-element');
     card.on('change', function (event) { errors.textContent = event.error ? event.error.message : ''; });
     form.addEventListener('submit', function (event) {
