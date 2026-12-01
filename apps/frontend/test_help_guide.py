@@ -1,0 +1,16 @@
+from django.test import TestCase
+from django.urls import reverse
+
+from apps.payments.test_access import make_account
+
+
+class HelpGuideCoversNewFeaturesTests(TestCase):
+    def setUp(self):
+        _, self.user = make_account()
+        self.client.force_login(self.user)
+
+    def test_help_guide_explains_each_new_feature(self):
+        response = self.client.get(reverse('frontend:help'))
+        for heading in ['Supplier bills', 'Client invoices', 'Email to client', 'My business details',
+                        'Receipts', 'Staff and paydays', "Owner's drawings", 'Download my data']:
+            self.assertContains(response, heading)
