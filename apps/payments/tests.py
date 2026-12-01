@@ -395,7 +395,9 @@ class SignupFlowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username='another@example.com').exists())
 
-    def test_signup_trial_is_seven_days(self):
+    @patch('apps.payments.utils.create_subscription_with_trial', new=MagicMock(return_value=MagicMock(id='sub_seven')))
+    @patch('apps.payments.utils.create_stripe_customer', return_value='cus_seven')
+    def test_signup_trial_is_seven_days(self, _cust):
         from django.utils import timezone as tz
         self.client.post('/auth/signup/', self._signup_payload('seven@example.com', 'BBU-TEST-1'))
         user = User.objects.get(username='seven@example.com')

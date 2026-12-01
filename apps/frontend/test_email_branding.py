@@ -1,5 +1,5 @@
 import re
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from django.core import mail
 from django.core.cache import cache
@@ -9,16 +9,20 @@ from apps.frontend.signup_protection import make_token
 
 
 @override_settings(SIGNUP_MIN_SECONDS=0, SIGNUP_INVITE_REQUIRED=False)
+@patch('apps.payments.utils.create_subscription_with_trial', new=MagicMock(return_value=MagicMock(id='sub_test')))
 @patch('apps.payments.utils.create_stripe_customer', return_value='cus_brand')
 class ConfirmationEmailBrandingTests(TestCase):
     def setUp(self):
         cache.clear()
-        self.client.post('/auth/signup/', {
-            'salon_name': 'Brand Salon', 'email': 'brand@example.com',
-            'password': 'secure123', 'password_confirm': 'secure123',
-            'form_token': make_token(),
-            'accept_terms': 'on',
-        })
+        with patch('apps.payments.utils.create_stripe_customer', return_value='cus_brand'), \
+                patch('apps.payments.utils.create_subscription_with_trial',
+                      new=MagicMock(return_value=MagicMock(id='sub_test'))):
+            self.client.post('/auth/signup/', {
+                'salon_name': 'Brand Salon', 'email': 'brand@example.com',
+                'password': 'secure123', 'password_confirm': 'secure123',
+                'form_token': make_token(),
+                'accept_terms': 'on',
+            })
         self.message = mail.outbox[0]
 
     def html(self):

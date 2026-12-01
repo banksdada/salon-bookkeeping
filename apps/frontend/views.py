@@ -194,6 +194,9 @@ class AccountUpdateView(TenantMixin, UpdateView):
         return self.request.user
 
 
+SIGNUP_TIER_NAME = 'Starter'  # placeholder until the tier name is chosen
+
+
 class SignupView(FormView):
     """Create a tenant, user, profile and 7-day trial subscription together."""
 
@@ -210,39 +213,36 @@ class SignupView(FormView):
 
     def form_valid(self, form):
         email = form.cleaned_data['email']
-        tenant = Tenant.objects.create(
-            name=form.cleaned_data['salon_name'],
-            slug=f"{email.split('@')[0]}-{uuid4().hex[:8]}",
-        )
-        user = User.objects.create_user(
-            username=email,
-            email=email,
-            password=form.cleaned_data['password'],
-            is_active=False,
-        )
-        Profile.objects.create(
-            user=user, tenant=tenant,
-            terms_version=TERMS_VERSION, terms_accepted_at=timezone.now(),
-        )
-        tier, _ = PricingTier.objects.get_or_create(
-            name='Starter',
-            defaults={
-                'price_per_month': Decimal('31.50'),
-                'stripe_product_id': settings.STRIPE_PRODUCT_ID,
-                'stripe_price_id': settings.STRIPE_PRICE_ID,
-            },
-        )
-
         try:
-            create_subscription_on_signup(tenant, email, tier.name)
+            # All or nothing: if Stripe cannot set up billing, no account is left behind.
+            with db_transaction.atomic():
+                tenant = Tenant.objects.create(
+                    name=form.cleaned_data['salon_name'],
+                    slug=f"{email.split('@')[0]}-{uuid4().hex[:8]}",
+                )
+                user = User.objects.create_user(
+                    username=email,
+                    email=email,
+                    password=form.cleaned_data['password'],
+                    is_active=False,
+                )
+                Profile.objects.create(
+                    user=user, tenant=tenant,
+                    terms_version=TERMS_VERSION, terms_accepted_at=timezone.now(),
+                )
+                tier, _ = PricingTier.objects.get_or_create(
+                    name=SIGNUP_TIER_NAME,
+                    defaults={
+                        'price_per_month': Decimal('31.50'),
+                        'stripe_product_id': settings.STRIPE_PRODUCT_ID,
+                        'stripe_price_id': settings.STRIPE_PRICE_ID,
+                    },
+                )
+                create_subscription_on_signup(tenant, email, tier.name)
         except stripe.error.StripeError:
-            TenantSubscription.objects.create(
-                tenant=tenant,
-                pricing_tier=tier,
-                stripe_customer_id=f'cus_local_{uuid4().hex}',
-                status='trialing',
-                trial_ends_at=timezone.now() + timedelta(days=7),
-            )
+            form.add_error(None, "We couldn't set up your subscription just now. Nothing has been created, "
+                                 "so please try again in a few minutes.")
+            return self.form_invalid(form)
 
         create_default_hmrc_categories(tenant)
         create_default_catalogue(tenant)

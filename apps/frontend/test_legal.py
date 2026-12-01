@@ -1,3 +1,4 @@
+from unittest.mock import MagicMock, patch
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -31,7 +32,9 @@ class SignupTermsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(email='owner@example.com').exists())
 
-    def test_signup_records_terms_version_and_time(self):
+    @patch('apps.payments.utils.create_subscription_with_trial', new=MagicMock(return_value=MagicMock(id='sub_terms')))
+    @patch('apps.payments.utils.create_stripe_customer', return_value='cus_terms')
+    def test_signup_records_terms_version_and_time(self, _c):
         self.client.post(reverse('signup'), signup_data(accept_terms='on'))
         profile = Profile.objects.get(user__email='owner@example.com')
         self.assertEqual(profile.terms_version, TERMS_VERSION)

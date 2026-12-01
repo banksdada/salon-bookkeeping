@@ -1,3 +1,4 @@
+import stripe
 from decimal import Decimal
 from unittest.mock import MagicMock, patch
 
@@ -9,7 +10,8 @@ from apps.frontend.signup_protection import make_token
 from apps.payments.models import PricingTier, TenantSubscription
 from apps.payments.test_access import make_account
 from apps.payments.utils import create_subscription_on_signup
-
+from apps.tenants.models import Tenant
+from apps.tenants.models import Tenant
 
 class SignupStartsAStripeSubscriptionTests(TestCase):
     def setUp(self):
@@ -42,3 +44,24 @@ class SignupStartsAStripeSubscriptionTests(TestCase):
         tier = PricingTier.objects.get(name='Starter')
         self.assertEqual(tier.price_per_month, Decimal('31.50'))
         self.assertTrue(TenantSubscription.objects.filter(stripe_subscription_id='sub_1').exists())
+
+class SignupFailsClosedWhenStripeIsDownTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        PricingTier.objects.create(name='Starter', price_per_month=Decimal('31.50'),
+                                   stripe_product_id='prod_real', stripe_price_id='price_real_3150')
+
+    @override_settings(SIGNUP_MIN_SECONDS=0)
+    @patch('apps.payments.utils.create_subscription_with_trial',
+           side_effect=stripe.error.APIConnectionError('Stripe is unreachable'))
+    @patch('apps.payments.utils.create_stripe_customer', return_value='cus_down')
+    def test_no_account_is_created_when_stripe_cannot_set_up_billing(self, _cust, _trial):
+        response = self.client.post('/auth/signup/', {
+            'salon_name': 'Offline Salon', 'email': 'offline@example.com',
+            'password': 'secure123', 'password_confirm': 'secure123',
+            'invite_code': '', 'form_token': make_token(), 'accept_terms': 'on',
+        })
+        self.assertFalse(User.objects.filter(username='offline@example.com').exists())
+        self.assertFalse(Tenant.objects.filter(name='Offline Salon').exists())
+        self.assertFalse(TenantSubscription.objects.filter(stripe_customer_id__startswith='cus_local_').exists())
+        self.assertContains(response, 'set up your subscription just now')
