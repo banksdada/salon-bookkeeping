@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction as db_transaction
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.generic import ListView
 
@@ -63,10 +63,14 @@ class InvoicePrintView(LoginRequiredMixin, View):
     def get(self, request, pk):
         invoice = get_object_or_404(ClientInvoice, tenant=_tenant(request), pk=pk)
         profile = BusinessProfile.objects.filter(tenant=invoice.tenant).first()
+        business_name = profile.business_name if profile else invoice.tenant.name
+        page_url = request.build_absolute_uri(reverse('frontend:invoice_print', args=[invoice.pk]))
         context = {
             'invoice': invoice,
+            'mail_link': invoice.mailto_link(business_name, page_url),
+            'email_missing': not invoice.client_email,
             'lines': invoice.lines.all(),
-            'business_name': profile.business_name if profile else invoice.tenant.name,
+            'business_name': business_name,
             'business_address': profile.address if profile else '',
             'business_phone': profile.phone if profile else '',
             'business_email': profile.email if profile else '',

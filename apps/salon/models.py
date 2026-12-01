@@ -315,6 +315,18 @@ class ClientInvoice(TenantModel):
     def total(self):
         return sum((line.amount for line in self.lines.all()), Decimal('0.00'))
 
+    def mailto_link(self, business_name, page_url):
+        """A mailto: link that opens a draft in the salon's own mail app. Nothing is sent by the app."""
+        from urllib.parse import quote
+        if not self.client_email:
+            return ''
+        subject = f'Invoice {self.reference} from {business_name}'
+        body = (f'Hello {self.client_name},\n\n'
+                f'Please find invoice {self.reference} for £{self.total}.\n'
+                f'You can view it here: {page_url}\n\n'
+                f'Thank you,\n{business_name}')
+        return f'mailto:{self.client_email}?subject={quote(subject)}&body={quote(body)}'
+
 
 class ClientInvoiceLine(models.Model):
     invoice = models.ForeignKey(ClientInvoice, on_delete=models.CASCADE, related_name='lines')

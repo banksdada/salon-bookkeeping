@@ -60,6 +60,11 @@
   {% endif %}
 </div>
 <div class="actions">
+  {% if mail_link %}
+    <a href="{{ mail_link }}">Email to client</a> &middot;
+  {% elif email_missing %}
+    <span>Add the client's email to email this invoice.</span> &middot;
+  {% endif %}
   <button onclick="window.print()">Print or save as PDF</button>
   <a href="{% url 'frontend:invoice_list' %}">Back to invoices</a>
 </div>
