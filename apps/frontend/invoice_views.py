@@ -7,6 +7,8 @@ from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import ListView
 
+from django.utils import timezone
+
 from apps.frontend.invoice_forms import ClientInvoiceForm, ClientInvoiceLineFormSet
 from apps.payments.access import WriteRequiresAccessMixin
 from apps.salon.models import ClientInvoice, Transaction, TransactionType
@@ -32,7 +34,8 @@ class InvoiceCreateView(LoginRequiredMixin, WriteRequiresAccessMixin, View):
     template_name = 'authenticated/invoices/form.html'
 
     def get(self, request):
-        return self._render(request, ClientInvoiceForm(), ClientInvoiceLineFormSet())
+        form = ClientInvoiceForm(initial={'issue_date': timezone.now().date()})
+        return self._render(request, form, ClientInvoiceLineFormSet())
 
     def post(self, request):
         form = ClientInvoiceForm(request.POST)

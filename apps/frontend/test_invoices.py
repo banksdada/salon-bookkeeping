@@ -114,3 +114,41 @@ class InvoiceTests(TestCase):
         view = self.client.get(reverse('frontend:invoice_print', args=[invoice.pk]))
         self.assertEqual((pay.status_code, view.status_code), (404, 404))
         self.assertFalse(Transaction.objects.filter(tenant=self.tenant).exists())
+
+
+class InvoiceFormUsabilityTests(TestCase):
+    def setUp(self):
+        self.tenant, self.user = make_account()
+        self.client.force_login(self.user)
+
+    def test_form_uses_plain_english_labels_and_help(self):
+        response = self.client.get(reverse('frontend:invoice_create'))
+        self.assertContains(response, 'Client&#x27;s name')
+        self.assertContains(response, 'Date issued')
+        self.assertContains(response, 'Payment due by')
+        self.assertContains(response, "What it's for")
+        self.assertContains(response, 'Amount (£)')
+        self.assertContains(response, 'Leave blank if you have not agreed a due date')
+
+    def test_form_starts_with_today_as_the_issue_date(self):
+        from django.utils import timezone
+        response = self.client.get(reverse('frontend:invoice_create'))
+        self.assertContains(response, timezone.now().date().isoformat())
+
+    def test_a_running_total_is_shown_on_the_form(self):
+        response = self.client.get(reverse('frontend:invoice_create'))
+        self.assertContains(response, 'id="invoice-total"')
+
+    def test_errors_are_explained_on_the_page(self):
+        response = self.client.post(reverse('frontend:invoice_create'), line_post(('Trim', '0')))
+        self.assertContains(response, 'The amount must be more than £0.')
+
+    def test_a_line_missing_its_amount_says_so(self):
+        response = self.client.post(reverse('frontend:invoice_create'), line_post(('Trim', '')))
+        self.assertContains(response, 'Please enter an amount for this line.')
+
+    def test_missing_client_name_is_explained(self):
+        data = line_post(('Trim', '10.00'))
+        data['client_name'] = ''
+        response = self.client.post(reverse('frontend:invoice_create'), data)
+        self.assertContains(response, 'Please enter the client&#x27;s name.')
