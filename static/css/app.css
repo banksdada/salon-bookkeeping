@@ -25,6 +25,14 @@
   --bbu-shadow-color: 342 38% 14%;
   --bbu-font-display: "Archivo", system-ui, sans-serif;
   --bbu-font-text: "Geist", system-ui, sans-serif;
+  /* Bootstrap's default blue comes from these. Point them at the brand accent. */
+  --bs-primary: #C4325B;
+  --bs-primary-rgb: 196, 50, 91;
+  --bs-link-color: #C4325B;
+  --bs-link-color-rgb: 196, 50, 91;
+  --bs-link-hover-color: #9E2448;
+  --bs-link-hover-color-rgb: 158, 36, 72;
+  --bs-focus-ring-color: rgba(196, 50, 91, 0.25);
 }
 
 body {
