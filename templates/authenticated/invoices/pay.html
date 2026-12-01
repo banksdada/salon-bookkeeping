@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Mark invoice as paid{% endblock %}
+{% block content %}
+<div class="form-narrow">
+<h2>Mark {{ invoice.reference }} as paid</h2>
+<p>£{{ invoice.total }} from {{ invoice.client_name }}. This records one income entry on the date you were paid.</p>
+<form method="post" action="{% url 'frontend:invoice_pay' invoice.pk %}">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="btn btn-primary">Mark as paid</button>
+  <a class="btn btn-link" href="{% url 'frontend:invoice_list' %}">Cancel</a>
+</form>
+</div>
+{% endblock %}

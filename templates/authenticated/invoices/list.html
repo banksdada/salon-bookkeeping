@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Client invoices{% endblock %}
+{% block content %}
+<h2>Client invoices</h2>
+<p><a href="{% url 'frontend:settings' %}">&larr; Back to settings</a></p>
+<p class="text-muted">Marking an invoice paid records one income entry.</p>
+<p><a class="btn btn-primary" href="{% url 'frontend:invoice_create' %}">New invoice</a></p>
+<table class="table">
+  <thead><tr><th>Number</th><th>Client</th><th>Total</th><th>Due</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for invoice in invoices %}
+    <tr>
+      <td>{{ invoice.reference }}</td>
+      <td>{{ invoice.client_name }}</td>
+      <td>£{{ invoice.total }}</td>
+      <td>{% if invoice.due_date %}{{ invoice.due_date|date:"j M Y" }}{% endif %}</td>
+      <td>{% if invoice.status == 'PAID' %}Paid {{ invoice.paid_date|date:"j M Y" }}{% else %}Unpaid{% endif %}</td>
+      <td class="text-nowrap">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'frontend:invoice_print' invoice.pk %}">View / print</a>
+        {% if invoice.status == 'UNPAID' %}
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'frontend:invoice_pay' invoice.pk %}">Mark as paid</a>
+          <form method="post" action="{% url 'frontend:invoice_delete' invoice.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6">No invoices yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,3 +1,4 @@
+from decimal import Decimal
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 from django.db import models
@@ -279,3 +280,41 @@ class Bill(TenantModel):
         from django.utils import timezone
         return (self.status == 'UNPAID' and self.due_date is not None
                 and self.due_date < timezone.now().date())
+
+
+class ClientInvoice(TenantModel):
+    """A client invoice, numbered per salon. Marking it paid records one income transaction."""
+    number = models.PositiveIntegerField()
+    client_name = models.CharField(max_length=100)
+    client_email = models.EmailField(blank=True)
+    issue_date = models.DateField()
+    due_date = models.DateField(null=True, blank=True)
+    status = models.CharField(max_length=10, default='UNPAID',
+                              choices=[('UNPAID', 'Unpaid'), ('PAID', 'Paid')])
+    paid_date = models.DateField(null=True, blank=True)
+    transaction = models.OneToOneField(Transaction, null=True, blank=True, on_delete=models.PROTECT,
+                                       related_name='client_invoice')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-number']
+        constraints = [models.UniqueConstraint(fields=['tenant', 'number'], name='unique_client_invoice_number_per_tenant')]
+
+    @staticmethod
+    def next_number(tenant):
+        last = ClientInvoice.objects.filter(tenant=tenant).order_by('-number').first()
+        return (last.number if last else 0) + 1
+
+    @property
+    def reference(self):
+        return f'INV-{self.number:04d}'
+
+    @property
+    def total(self):
+        return sum((line.amount for line in self.lines.all()), Decimal('0.00'))
+
+
+class ClientInvoiceLine(models.Model):
+    invoice = models.ForeignKey(ClientInvoice, on_delete=models.CASCADE, related_name='lines')
+    description = models.CharField(max_length=255)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)

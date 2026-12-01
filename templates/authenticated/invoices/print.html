@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ invoice.reference }}{% endblock %}
+{% block content %}
+<div class="invoice-print">
+  <h2>Invoice {{ invoice.reference }}</h2>
+  <p>
+    <strong>To:</strong> {{ invoice.client_name }}{% if invoice.client_email %} ({{ invoice.client_email }}){% endif %}<br>
+    <strong>Issued:</strong> {{ invoice.issue_date|date:"j M Y" }}
+    {% if invoice.due_date %}<br><strong>Due:</strong> {{ invoice.due_date|date:"j M Y" }}{% endif %}
+  </p>
+  <table class="table">
+    <thead><tr><th>Description</th><th class="text-end">Amount</th></tr></thead>
+    <tbody>
+    {% for line in lines %}
+      <tr><td>{{ line.description }}</td><td class="text-end">£{{ line.amount }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th>Total</th><th class="text-end">£{{ invoice.total }}</th></tr></tfoot>
+  </table>
+  {% if invoice.status == 'PAID' %}<p><strong>Paid</strong> {{ invoice.paid_date|date:"j M Y" }}</p>{% endif %}
+</div>
+<p class="d-print-none">
+  <button class="btn btn-outline-primary" onclick="window.print()">Print</button>
+  <a href="{% url 'frontend:invoice_list' %}">Back to invoices</a>
+</p>
+{% endblock %}
