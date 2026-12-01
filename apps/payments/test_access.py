@@ -59,9 +59,9 @@ class HasFullAccessTests(TestCase):
         tenant, _ = make_account('active')
         self.assertTrue(has_full_access(tenant))
 
-    def test_past_due_keeps_full_access_during_retries(self):
+    def test_past_due_is_read_only(self):
         tenant, _ = make_account('past_due')
-        self.assertTrue(has_full_access(tenant))
+        self.assertFalse(has_full_access(tenant))
 
     def test_canceled_is_read_only(self):
         tenant, _ = make_account('canceled')

@@ -1,8 +1,9 @@
 """Subscription access rules.
 
 Full access: no billing record (legacy accounts), a trial that hasn't expired,
-an active subscription, or a past-due subscription during Stripe's retries.
-Read-only: an expired trial, or a cancelled subscription.
+or an active subscription.
+Read-only: an expired trial, a past-due subscription (failed payment), or a
+cancelled subscription.
 
 Read-only accounts can still see the dashboard, recent records and the billing
 page, so they can add a card and subscribe.
@@ -35,7 +36,7 @@ def has_full_access(tenant):
     subscription = TenantSubscription.objects.filter(tenant=tenant).first()
     if subscription is None:
         return True
-    if subscription.status in ('active', 'past_due'):
+    if subscription.status == 'active':
         return True
     if subscription.status == 'trialing':
         return subscription.trial_ends_at is None or subscription.trial_ends_at > timezone.now()

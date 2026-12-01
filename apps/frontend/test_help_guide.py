@@ -23,3 +23,7 @@ class HelpGuideCoversNewFeaturesTests(TestCase):
     def test_help_guide_mentions_the_trial_countdown(self):
         response = self.client.get(reverse('frontend:help'))
         self.assertContains(response, 'shows how many days are left')
+
+    def test_help_guide_explains_failed_payments(self):
+        response = self.client.get(reverse('frontend:help'))
+        self.assertContains(response, 'what happens if a card payment fails')
