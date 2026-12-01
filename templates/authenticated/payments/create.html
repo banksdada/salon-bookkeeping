@@ -1,6 +1,34 @@
 {% extends "base.html" %}
-{% block title %}Add a card{% endblock %}
+{% block title %}Add a card<script src="https://js.stripe.com/v3/"></script>
+<script>
+(function () {
+    var el = document.getElementById('card-element');
+    var errors = document.getElementById('card-errors');
+    var form = el.closest('form');
+    var secret = el.dataset.clientSecret;
+    if (!secret) {
+        errors.textContent = 'Card entry is not available right now. Please try again in a few minutes.';
+        return;
+    }
+    var stripe = Stripe('{{ stripe_publishable_key }}');
+    var card = stripe.elements().create('card');
+    card.mount('#card-element');
+    card.on('change', function (event) { errors.textContent = event.error ? event.error.message : ''; });
+    form.addEventListener('submit', function (event) {
+        if (form.dataset.confirmed) { return; }
+        event.preventDefault();
+        stripe.confirmCardSetup(secret, { payment_method: { card: card } }).then(function (result) {
+            if (result.error) { errors.textContent = result.error.message; return; }
+            document.getElementById('stripe_payment_method_id').value = result.setupIntent.payment_method;
+            form.dataset.confirmed = '1';
+            form.submit();
+        });
+    });
+})();
+</script>
+{% endblock %}
 {% block content %}
+<div class="form-narrow">
 <h2>Add a card</h2>
 <p class="text-muted">Your card details are stored securely by Stripe, our payment provider. We never see the full card number. You won't be charged until your trial ends.</p>
 <form method="post">
@@ -13,7 +41,8 @@
     <input type="hidden" name="card_brand" id="card_brand">
     <div class="mb-3">
         <label for="card-element" class="form-label">Card details</label>
-        <div id="card-element" class="form-control" data-client-secret="{{ client_secret|default:'' }}"></div>
+        <div id="card-element" class="form-control py-2" data-client-secret="{{ client_secret|default:'' }}"></div>
+        <div id="card-errors" class="text-danger small mt-2" role="alert"></div>
     </div>
     <div class="form-check mb-3">
         {{ form.is_default }}
@@ -22,4 +51,5 @@
     <button type="submit" class="btn btn-primary">Save card</button>
     <a href="{% url 'payments:method-list' %}" class="btn btn-secondary">Cancel</a>
 </form>
+</div>
 {% endblock %}

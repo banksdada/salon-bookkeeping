@@ -92,6 +92,7 @@ class PaymentMethodCreateView(TenantMixin, CreateView):
             return None
 
         context['client_secret'] = None
+        context['stripe_publishable_key'] = settings.STRIPE_PUBLISHABLE_KEY
         subscription = TenantSubscription.objects.filter(
             tenant=self.request.user.profile.tenant
         ).first()
