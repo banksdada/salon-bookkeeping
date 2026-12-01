@@ -174,7 +174,10 @@ def handle_invoice_updated(invoice, tenant):
 def handle_invoice_payment_succeeded(invoice, tenant):
     upsert_invoice(invoice, tenant, 'paid')
     subscription, _ = tenant_for_customer(value(invoice, 'customer'))
-    if subscription and subscription.status in ('past_due', 'trialing'):
+    # Stripe creates a £0 invoice when a trial starts. Only real money ends a trial.
+    paid_amount = value(invoice, 'amount_paid', 0) or 0
+    if subscription and subscription.status == 'past_due' or (
+            subscription and subscription.status == 'trialing' and paid_amount > 0):
         subscription.status = 'active'
         subscription.save(update_fields=['status', 'updated_at'])
 
