@@ -1,3 +1,4 @@
+import logging
 from decimal import Decimal
 import mimetypes
 from django.http import FileResponse, Http404
@@ -194,6 +195,7 @@ class AccountUpdateView(TenantMixin, UpdateView):
         return self.request.user
 
 
+logger = logging.getLogger(__name__)
 SIGNUP_TIER_NAME = 'Full Chair'
 
 
@@ -239,7 +241,8 @@ class SignupView(FormView):
                     },
                 )
                 create_subscription_on_signup(tenant, email, tier.name)
-        except stripe.error.StripeError:
+        except stripe.error.StripeError as error:
+            logger.error('Sign-up could not set up Stripe billing: %s', error)
             form.add_error(None, "We couldn't set up your subscription just now. Nothing has been created, "
                                  "so please try again in a few minutes.")
             return self.form_invalid(form)
