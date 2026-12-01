@@ -346,3 +346,36 @@ class BusinessProfile(models.Model):
 
     def __str__(self):
         return self.business_name
+
+
+class CalendarFeed(models.Model):
+    """One salon's calendar feed. The link is stored encrypted, because it grants access to the calendar."""
+    tenant = models.OneToOneField('tenants.Tenant', on_delete=models.CASCADE, related_name='calendar_feed')
+    name = models.CharField(max_length=100)
+    feed_url_encrypted = models.TextField()
+    last_synced_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.CharField(max_length=255, blank=True)
+
+    @property
+    def feed_url(self):
+        from apps.salon.calendar_feed import decrypt_link
+        return decrypt_link(self.feed_url_encrypted)
+
+    @feed_url.setter
+    def feed_url(self, url):
+        from apps.salon.calendar_feed import encrypt_link
+        self.feed_url_encrypted = encrypt_link(url)
+
+
+class ImportedAppointment(TenantModel):
+    """An appointment read from a calendar. Only its times are kept, not the client's name."""
+    feed = models.ForeignKey(CalendarFeed, on_delete=models.CASCADE, related_name='appointments')
+    uid = models.CharField(max_length=255)
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    transaction = models.OneToOneField(Transaction, null=True, blank=True, on_delete=models.PROTECT,
+                                       related_name='calendar_appointment')
+
+    class Meta:
+        ordering = ['starts_at']
+        constraints = [models.UniqueConstraint(fields=['tenant', 'uid'], name='unique_appointment_per_salon')]

@@ -8,7 +8,8 @@ from apps.reporting.models import (
     TaxSetAsideTracker, WeeklyCashFlow,
 )
 from apps.reporting.tax import tax_year_bounds, tax_year_for
-from apps.salon.models import Bill, Expense, ClientInvoice, Service, ServiceGroup, Staff, Transaction, TransactionService
+from apps.salon.models import (Bill, CalendarFeed, ClientInvoice, Expense, ImportedAppointment, Service,
+                               ServiceGroup, Staff, Transaction, TransactionService)
 
 SUMMARY_MODELS = (MonthlySummary, ServiceMarginSummary, ExpenseCategorySummary,
                   WeeklyCashFlow, DailyCashFlow, TaxSetAsideTracker)
@@ -35,6 +36,8 @@ def is_due(tenant, today=None):
 
 
 def purge_tenant(tenant):
+    ImportedAppointment.objects.filter(tenant=tenant).delete()  # appointments point at their income
+    CalendarFeed.objects.filter(tenant=tenant).delete()
     ClientInvoice.objects.filter(tenant=tenant).delete()  # invoices point at their income, so go first
     Bill.objects.filter(tenant=tenant).delete()  # bills point at their expenses, so go first
     for expense in Expense.objects.filter(tenant=tenant):

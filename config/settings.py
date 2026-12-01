@@ -234,3 +234,6 @@ LOGGING = {
         'django.request': {'handlers': ['console'], 'level': 'ERROR', 'propagate': False},
     },
 }
+
+# Encrypts salons' calendar feed links. Generate with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+CALENDAR_ENCRYPTION_KEY = os.getenv("CALENDAR_ENCRYPTION_KEY", "").strip()
