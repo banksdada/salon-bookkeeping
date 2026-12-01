@@ -26,3 +26,20 @@ class TrialBannerTests(TestCase):
     def test_days_left_is_none_without_a_trial(self):
         tenant, _ = make_account(status='active')
         self.assertIsNone(trial_days_left(tenant))
+
+
+class TrialBannerColourTests(TestCase):
+    def banner_for(self, days):
+        ends = timezone.now() + timedelta(days=days) - timedelta(minutes=1)
+        _, user = make_account(status='trialing', trial_ends_at=ends)
+        self.client.force_login(user)
+        return self.client.get(reverse('frontend:dashboard'))
+
+    def test_more_than_three_days_left_is_blue(self):
+        self.assertContains(self.banner_for(5), 'alert alert-info')
+
+    def test_last_three_days_are_amber(self):
+        self.assertContains(self.banner_for(2), 'alert alert-warning')
+
+    def test_last_day_is_red(self):
+        self.assertContains(self.banner_for(1), 'alert alert-danger')

@@ -70,7 +70,7 @@
                 <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}" role="alert">{{ message }}</div>
             {% endfor %}
         {% endif %}
-        {% if trial_days_left is not None and has_full_access %}<div class="alert alert-info" role="alert"><strong>Free trial: {{ trial_days_left }} day{{ trial_days_left|pluralize }} left.</strong> It ends on {{ trial_ends_at|date:"d M Y" }}. <a href="{% url 'payments:method-list' %}">Add a card now</a> to keep full access after that.</div>{% endif %}
+        {% if trial_days_left is not None and has_full_access %}<div class="alert {% if trial_days_left <= 1 %}alert-danger{% elif trial_days_left <= 3 %}alert-warning{% else %}alert-info{% endif %}" role="alert"><strong>Free trial: {{ trial_days_left }} day{{ trial_days_left|pluralize }} left.</strong> It ends on {{ trial_ends_at|date:"d M Y" }}. <a href="{% url 'payments:method-list' %}">Add a card now</a> to keep full access after that.</div>{% endif %}
         {% if has_full_access is False %}<div class="alert alert-warning" role="alert">Your free trial has ended. You can still see your records. <a href="{% url 'payments:method-list' %}">Add a card and subscribe</a> to keep making changes.</div>{% endif %}
         {% block content %}{% endblock %}
     </div>
