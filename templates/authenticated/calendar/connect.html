@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Connect calendar{% endblock %}
+{% block content %}
+<div class="form-narrow">
+<h2>Connect {{ staff.name }}'s calendar</h2>
+<p class="text-muted">In the booking tool or calendar, find the option to export or share a calendar feed (iCal or .ics), and copy the link. The app reads only the times of appointments, not client names.</p>
+<form method="post">
+  {% csrf_token %}
+  {% for field in form %}
+    <div class="mb-3">
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+      {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+  {% endfor %}
+  <button type="submit" class="btn btn-primary">Save calendar</button>
+  <a class="btn btn-link" href="{% url 'frontend:calendar_settings' %}">Cancel</a>
+</form>
+</div>
+{% endblock %}

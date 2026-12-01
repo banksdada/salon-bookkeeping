@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Calendar{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Calendar</h2>
+  <div>
+    <a class="btn btn-outline-secondary btn-sm" href="?start={{ previous|date:'Y-m-d' }}">&larr; Previous week</a>
+    <a class="btn btn-outline-secondary btn-sm" href="?start={{ next|date:'Y-m-d' }}">Next week &rarr;</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'frontend:calendar_settings' %}">Team calendars</a>
+  </div>
+</div>
+<p class="text-muted small">Week starting {{ start|date:"j M Y" }}. Record each appointment with the service done and the amount charged.</p>
+{% for day in days %}
+  <div class="card mb-2"><div class="card-body">
+    <strong>{{ day.day|date:"l j M" }}</strong>
+    {% for appt in day.items %}
+      <div class="border-top pt-2 mt-2">
+        <div>{{ appt.starts_at|date:"H:i" }}–{{ appt.ends_at|date:"H:i" }} &middot; <strong>{% if appt.staff %}{{ appt.staff.name }}{% else %}Salon calendar{% endif %}</strong></div>
+        {% if appt.transaction_id %}
+          <div class="text-muted small">Recorded</div>
+        {% else %}
+          <form method="post" action="{% url 'frontend:calendar_record' appt.pk %}" class="row g-2 mt-1">
+            {% csrf_token %}
+            <div class="col-md-4">
+              <select name="service" class="form-select" required>
+                <option value="">What was done?</option>
+                {% for service in service_options %}<option value="{{ service.pk }}">{{ service.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3"><input type="number" step="0.01" min="0.01" name="amount" class="form-control" placeholder="Amount £" required></div>
+            <div class="col-md-3"><input type="date" name="date" value="{{ appt.starts_at|date:'Y-m-d' }}" class="form-control" required></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">Record</button></div>
+          </form>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="text-muted small">No appointments.</div>
+    {% endfor %}
+  </div></div>
+{% endfor %}
+{% endblock %}

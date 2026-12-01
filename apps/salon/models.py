@@ -349,8 +349,10 @@ class BusinessProfile(models.Model):
 
 
 class CalendarFeed(models.Model):
-    """One salon's calendar feed. The link is stored encrypted, because it grants access to the calendar."""
-    tenant = models.OneToOneField('tenants.Tenant', on_delete=models.CASCADE, related_name='calendar_feed')
+    """One staff member's calendar feed. The link is stored encrypted, because it grants access to the calendar."""
+    tenant = models.ForeignKey('tenants.Tenant', on_delete=models.CASCADE, related_name='calendar_feeds')
+    staff = models.OneToOneField(Staff, null=True, blank=True, on_delete=models.PROTECT,
+                                 related_name='calendar_feed')
     name = models.CharField(max_length=100)
     feed_url_encrypted = models.TextField()
     last_synced_at = models.DateTimeField(null=True, blank=True)
@@ -370,6 +372,7 @@ class CalendarFeed(models.Model):
 class ImportedAppointment(TenantModel):
     """An appointment read from a calendar. Only its times are kept, not the client's name."""
     feed = models.ForeignKey(CalendarFeed, on_delete=models.CASCADE, related_name='appointments')
+    staff = models.ForeignKey(Staff, null=True, blank=True, on_delete=models.PROTECT, related_name='appointments')
     uid = models.CharField(max_length=255)
     starts_at = models.DateTimeField()
     ends_at = models.DateTimeField()
@@ -378,4 +381,4 @@ class ImportedAppointment(TenantModel):
 
     class Meta:
         ordering = ['starts_at']
-        constraints = [models.UniqueConstraint(fields=['tenant', 'uid'], name='unique_appointment_per_salon')]
+        constraints = [models.UniqueConstraint(fields=['feed', 'uid'], name='unique_appointment_per_feed')]
