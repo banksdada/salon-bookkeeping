@@ -10,7 +10,7 @@ class PricingTier(models.Model):
     stripe_product_id = models.CharField(max_length=255, unique=True)
     stripe_price_id = models.CharField(max_length=255, unique=True)
     features = models.TextField(blank=True)  # JSON or plain text feature list
-    usage_limits = models.JSONField(default=dict)  # {transactions_per_month: 500, etc.}
+    usage_limits = models.JSONField(default=dict, blank=True)  # {transactions_per_month: 500, etc.}
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
