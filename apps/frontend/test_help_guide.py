@@ -19,3 +19,7 @@ class HelpGuideCoversNewFeaturesTests(TestCase):
         response = self.client.get(reverse('frontend:help'))
         for heading in ['Calendar and appointments', 'Team calendars', 'Calendar page']:
             self.assertContains(response, heading)
+
+    def test_help_guide_mentions_the_trial_countdown(self):
+        response = self.client.get(reverse('frontend:help'))
+        self.assertContains(response, 'shows how many days are left')

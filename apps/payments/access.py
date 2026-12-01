@@ -98,3 +98,16 @@ class FullAccessRequired(BasePermission):
 
     def has_permission(self, request, view):
         return request_has_full_access(request)
+
+
+def trial_days_left(tenant):
+    """Whole days left in the free trial (rounded up), or None if not on a trial."""
+    if tenant is None:
+        return None
+    subscription = TenantSubscription.objects.filter(tenant=tenant).first()
+    if subscription is None or subscription.status != 'trialing' or subscription.trial_ends_at is None:
+        return None
+    seconds_left = (subscription.trial_ends_at - timezone.now()).total_seconds()
+    if seconds_left <= 0:
+        return 0
+    return int(-(-seconds_left // 86400))
