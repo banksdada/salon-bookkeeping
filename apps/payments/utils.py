@@ -40,12 +40,15 @@ def create_subscription_on_signup(tenant, email, pricing_tier_name='Starter', tr
         # Fallback to Starter if tier doesn't exist
         tier = PricingTier.objects.get(name='Starter')
 
-    # Create subscription with trial
+    # Start the Stripe subscription on the tier's price, so Stripe bills after the trial
+    stripe_subscription = create_subscription_with_trial(stripe_customer_id, tier.stripe_price_id,
+                                                         trial_days=trial_days)
     trial_ends_at = timezone.now() + timedelta(days=trial_days)
     subscription = TenantSubscription.objects.create(
         tenant=tenant,
         pricing_tier=tier,
         stripe_customer_id=stripe_customer_id,
+        stripe_subscription_id=stripe_subscription.id,
         status='trialing',
         trial_ends_at=trial_ends_at,
     )

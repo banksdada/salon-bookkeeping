@@ -6,7 +6,7 @@ from apps.tenants.models import Tenant
 class PricingTier(models.Model):
     """Subscription pricing tiers: Starter, Professional, Enterprise."""
     name = models.CharField(max_length=50)  # Starter, Professional, Enterprise
-    price_per_month = models.DecimalField(max_digits=10, decimal_places=2)  # £15, £50, £158
+    price_per_month = models.DecimalField(max_digits=10, decimal_places=2)  # £31.50 a month
     stripe_product_id = models.CharField(max_length=255, unique=True)
     stripe_price_id = models.CharField(max_length=255, unique=True)
     features = models.TextField(blank=True)  # JSON or plain text feature list

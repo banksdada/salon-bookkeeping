@@ -1,5 +1,5 @@
 import re
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from django.contrib.auth.models import User
 from django.core import mail
@@ -11,6 +11,7 @@ from apps.frontend.signup_protection import make_token
 
 @override_settings(SIGNUP_INVITE_CODES=['BBU-TEST-1'], SIGNUP_MIN_SECONDS=0)
 @patch('apps.payments.utils.create_stripe_customer', return_value='cus_email_test')
+@patch('apps.payments.utils.create_subscription_with_trial', new=MagicMock(return_value=MagicMock(id='sub_test')))
 class EmailConfirmationTests(TestCase):
     email = 'confirm@example.com'
 

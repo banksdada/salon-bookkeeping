@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
@@ -17,6 +17,7 @@ def payload(email, invite_code=''):
 
 @override_settings(SIGNUP_MIN_SECONDS=0)
 @patch('apps.payments.utils.create_stripe_customer', return_value='cus_open')
+@patch('apps.payments.utils.create_subscription_with_trial', new=MagicMock(return_value=MagicMock(id='sub_test')))
 class OpenSignupTests(TestCase):
     def setUp(self):
         cache.clear()

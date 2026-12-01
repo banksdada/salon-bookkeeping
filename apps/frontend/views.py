@@ -1,5 +1,7 @@
+from decimal import Decimal
 import mimetypes
 from django.http import FileResponse, Http404
+from django.conf import settings
 from django.shortcuts import get_object_or_404
 from django.views import View
 from datetime import timedelta
@@ -225,9 +227,9 @@ class SignupView(FormView):
         tier, _ = PricingTier.objects.get_or_create(
             name='Starter',
             defaults={
-                'price_per_month': 15.00,
-                'stripe_product_id': 'prod_starter_default',
-                'stripe_price_id': 'price_starter_default',
+                'price_per_month': Decimal('31.50'),
+                'stripe_product_id': settings.STRIPE_PRODUCT_ID,
+                'stripe_price_id': settings.STRIPE_PRICE_ID,
             },
         )
 

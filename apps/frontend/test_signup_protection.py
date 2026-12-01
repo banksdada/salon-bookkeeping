@@ -1,5 +1,5 @@
 import re
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
@@ -27,6 +27,7 @@ class HoneypotTests(TestCase):
         cache.clear()
 
     @patch('apps.payments.utils.create_stripe_customer', return_value='cus_x')
+    @patch('apps.payments.utils.create_subscription_with_trial', new=MagicMock(return_value=MagicMock(id='sub_test')))
     def test_filled_honeypot_creates_no_user(self, _m):
         token = rendered_token(self.client)  # otherwise valid, so only the honeypot can reject
         response = self.client.post(SIGNUP_URL, payload(website='http://spam.example', form_token=token))
@@ -73,6 +74,7 @@ class TimingTests(TestCase):
 
     @override_settings(SIGNUP_MIN_SECONDS=0)
     @patch('apps.payments.utils.create_stripe_customer', return_value='cus_x')
+    @patch('apps.payments.utils.create_subscription_with_trial', new=MagicMock(return_value=MagicMock(id='sub_test')))
     def test_valid_token_with_zero_minimum_creates_user(self, _m):
         token = rendered_token(self.client)
         response = self.client.post(SIGNUP_URL, payload(form_token=token))
@@ -92,6 +94,7 @@ class RateLimitTests(TestCase):
         )
 
     @patch('apps.payments.utils.create_stripe_customer', return_value='cus_x')
+    @patch('apps.payments.utils.create_subscription_with_trial', new=MagicMock(return_value=MagicMock(id='sub_test')))
     def test_sixth_attempt_from_one_ip_is_rejected(self, _m):
         for i in range(5):  # invalid invite code: still counts as an attempt
             self.attempt(f'ip{i}@example.com', invite_code='NOPE')
@@ -101,12 +104,14 @@ class RateLimitTests(TestCase):
         self.assertFalse(User.objects.filter(username='ip-valid@example.com').exists())
 
     @patch('apps.payments.utils.create_stripe_customer', return_value='cus_x')
+    @patch('apps.payments.utils.create_subscription_with_trial', new=MagicMock(return_value=MagicMock(id='sub_test')))
     def test_fifth_attempt_from_one_ip_is_still_allowed(self, _m):
         for i in range(4):
             self.attempt(f'ok{i}@example.com', invite_code='NOPE')
         self.assertEqual(self.attempt('ok-valid@example.com').status_code, 302)
 
     @patch('apps.payments.utils.create_stripe_customer', return_value='cus_x')
+    @patch('apps.payments.utils.create_subscription_with_trial', new=MagicMock(return_value=MagicMock(id='sub_test')))
     def test_fourth_attempt_for_one_email_is_rejected(self, _m):
         for i in range(3):  # different IPs, so only the email limit can trip
             self.attempt('same@example.com', ip=f'10.0.1.{i}', invite_code='NOPE')
@@ -115,6 +120,7 @@ class RateLimitTests(TestCase):
         self.assertFalse(User.objects.filter(username='same@example.com').exists())
 
     @patch('apps.payments.utils.create_stripe_customer', return_value='cus_x')
+    @patch('apps.payments.utils.create_subscription_with_trial', new=MagicMock(return_value=MagicMock(id='sub_test')))
     def test_x_forwarded_for_is_ignored(self, _m):
         for i in range(5):
             self.client.post(SIGNUP_URL, payload(f'xff{i}@example.com', invite_code='NOPE'),

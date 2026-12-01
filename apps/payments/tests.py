@@ -1,6 +1,6 @@
 import json
 from apps.salon.utils import DEFAULT_HMRC_CATEGORIES
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import stripe
 from django.test import TestCase, override_settings
@@ -360,6 +360,7 @@ class SignupFlowTests(TestCase):
     def setUp(self):
         cache.clear()  # sign-up attempts are rate limited per IP
 
+    @patch('apps.payments.utils.create_subscription_with_trial', new=MagicMock(return_value=MagicMock(id='sub_signup_test')))
     @patch('apps.payments.utils.create_stripe_customer', return_value='cus_signup_test')
     def test_subscription_created_on_signup(self, _mock_customer):
         response = self.client.post('/auth/signup/', {

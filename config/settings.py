@@ -201,6 +201,9 @@ CORS_ALLOWED_ORIGINS = [
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "sk_test_")
 STRIPE_PUBLISHABLE_KEY = os.getenv("STRIPE_PUBLISHABLE_KEY", "pk_test_")
 STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "whsec_")
+# Ids of the monthly £31.50 product and price in Stripe. These are not secret.
+STRIPE_PRODUCT_ID = os.getenv("STRIPE_PRODUCT_ID", "prod_not_set")
+STRIPE_PRICE_ID = os.getenv("STRIPE_PRICE_ID", "price_not_set")
 
 # Django Authentication
 LOGIN_URL = "login"
