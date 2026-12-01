@@ -127,3 +127,14 @@ class CalendarFeedTests(TestCase):
         self.make_appointment(self.amara, 'a1', datetime(2026, 12, 7, 10, 0))
         income, _ = income_expense_totals(self.tenant, date(2026, 1, 1), date(2026, 12, 31))
         self.assertEqual(income, Decimal('0.00'))
+
+
+class CalendarDayColourTests(TestCase):
+    def setUp(self):
+        self.tenant, self.user = make_account()
+        self.client.force_login(self.user)
+
+    def test_each_day_card_has_its_own_colour(self):
+        response = self.client.get(reverse('frontend:calendar_view') + '?start=2026-12-01')
+        for index in range(7):
+            self.assertContains(response, f'day-tint-{index}')

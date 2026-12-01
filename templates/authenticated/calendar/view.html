@@ -11,7 +11,7 @@
 </div>
 <p class="text-muted small">Week starting {{ start|date:"j M Y" }}. Record each appointment with the service done and the amount charged.</p>
 {% for day in days %}
-  <div class="card mb-2"><div class="card-body">
+  <div class="card mb-2 day-card day-tint-{{ forloop.counter0 }}"><div class="card-body">
     <strong>{{ day.day|date:"l j M" }}</strong>
     {% for appt in day.items %}
       <div class="border-top pt-2 mt-2">

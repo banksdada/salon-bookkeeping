@@ -513,3 +513,13 @@ body > div:first-of-type { flex: 1 0 auto; }
 #id_transaction_type input.type-choice { position: absolute; opacity: 0; width: 1px; height: 1px; }
 #id_transaction_type label:has(input:checked) { background: #C4325B; color: #FFFFFF; }
 #id_transaction_type label:has(input:focus-visible) { outline: 3px solid #C4325B; outline-offset: 2px; }
+
+/* Calendar day cards: one soft colour per day in the week, from the brand palette. */
+.day-card { border-left: 6px solid; }
+.day-tint-0 { background: #FBEFF2; border-left-color: #C4325B; }
+.day-tint-1 { background: #FBF5E6; border-left-color: #D9A441; }
+.day-tint-2 { background: #EEF7F6; border-left-color: #3E8E8A; }
+.day-tint-3 { background: #F3EEF7; border-left-color: #7A4E8C; }
+.day-tint-4 { background: #EFF6EC; border-left-color: #6E9F5B; }
+.day-tint-5 { background: #EEF3FA; border-left-color: #4B7BB5; }
+.day-tint-6 { background: #FDF1EA; border-left-color: #E07B4F; }
