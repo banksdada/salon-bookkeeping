@@ -9,6 +9,7 @@ from django.urls import reverse
 from apps.frontend import dashboard_totals as module
 from apps.frontend.dashboard_totals import dashboard_totals
 from apps.payments.test_access import make_account
+from apps.reporting.utils import income_expense_totals
 from apps.salon.models import Expense, Transaction
 
 TODAY = date(2026, 11, 30)
@@ -70,3 +71,37 @@ class DashboardTotalsCacheTests(TestCase):
         self.income('75.00')
         response = self.client.get(reverse('frontend:dashboard'))
         self.assertContains(response, '£75.00')
+
+
+class DashboardExpenseScopeTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.tenant, self.user = make_account()
+
+    def test_expense_records_are_counted_in_total_expenses(self):
+        Expense.objects.create(tenant=self.tenant, category='Staff wages', amount=Decimal('200.00'), date=TODAY)
+        self.assertEqual(dashboard_totals(self.tenant, TODAY)['total_expenses'], Decimal('200.00'))
+
+    def test_expense_records_and_expense_transactions_are_both_counted(self):
+        Expense.objects.create(tenant=self.tenant, category='Rent', amount=Decimal('200.00'), date=TODAY)
+        Transaction.objects.create(tenant=self.tenant, beautician=self.user, transaction_type='EXPENSE',
+                                   category='Rent', amount=Decimal('50.00'), date=TODAY)
+        self.assertEqual(dashboard_totals(self.tenant, TODAY)['total_expenses'], Decimal('250.00'))
+
+    def test_net_profit_takes_expense_records_into_account(self):
+        Transaction.objects.create(tenant=self.tenant, beautician=self.user, transaction_type='INCOME',
+                                   category='Services', amount=Decimal('500.00'), date=TODAY)
+        Expense.objects.create(tenant=self.tenant, category='Staff wages', amount=Decimal('200.00'), date=TODAY)
+        self.assertEqual(dashboard_totals(self.tenant, TODAY)['net_profit'], Decimal('300.00'))
+
+    def test_dashboard_expenses_match_the_profit_and_loss_figures(self):
+        Expense.objects.create(tenant=self.tenant, category='Rent', amount=Decimal('200.00'), date=TODAY)
+        Transaction.objects.create(tenant=self.tenant, beautician=self.user, transaction_type='EXPENSE',
+                                   category='Rent', amount=Decimal('50.00'), date=TODAY)
+        _, expenses = income_expense_totals(self.tenant, date(2000, 1, 1), date(2100, 1, 1))
+        self.assertEqual(dashboard_totals(self.tenant, TODAY)['total_expenses'], expenses)
+
+    def test_a_new_expense_record_refreshes_total_expenses(self):
+        dashboard_totals(self.tenant, TODAY)
+        Expense.objects.create(tenant=self.tenant, category='Rent', amount=Decimal('30.00'), date=TODAY)
+        self.assertEqual(dashboard_totals(self.tenant, TODAY)['total_expenses'], Decimal('30.00'))
