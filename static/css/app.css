@@ -491,7 +491,11 @@ a:hover { color: var(--bbu-accent-dark); }
 /* Full-width wordmark at the foot of every page. */
 .site-wordmark { width: 100%; line-height: 0; overflow: hidden; }
 .site-wordmark svg { display: block; width: 100%; height: auto; }
-.site-wordmark text { font-family: Arial Black, Arial, sans-serif; font-weight: 900; fill: var(--bbu-accent, #C4325B); }
+.site-wordmark text { font-family: Arial, sans-serif; font-weight: 700; }
+/* Three soft hues, see-through so the wordmark stays in the background. */
+.site-wordmark .wm-beauty { fill: #C4325B; fill-opacity: 0.22; }
+.site-wordmark .wm-booked { fill: #D9A441; fill-opacity: 0.28; }
+.site-wordmark .wm-up { fill: #3E8E8A; fill-opacity: 0.25; }
 
 /* Keep the wordmark and links at the foot of the page, even on short pages. */
 body { display: flex; flex-direction: column; min-height: 100vh; }
