@@ -47,6 +47,10 @@ class SignupTermsTests(TestCase):
 
 
 class LegalPagesTests(TestCase):
+    def test_privacy_page_discloses_help_guide_search_words(self):
+        response = self.client.get(reverse('frontend:privacy'))
+        self.assertContains(response, 'Help guide searches')
+
     def test_privacy_page_is_public_and_covers_new_features(self):
         response = self.client.get(reverse('frontend:privacy'))
         self.assertEqual(response.status_code, 200)

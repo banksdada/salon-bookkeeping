@@ -15,6 +15,7 @@ from apps.frontend.service_views import (
 )
 from apps.frontend.views import (
     DashboardView,
+    HelpSearchMissView,
     HelpView,
     TermsView,
     AccountDeleteView,
@@ -39,6 +40,7 @@ urlpatterns = [
     path('expenses/<int:pk>/receipt/', ReceiptView.as_view(), name='receipt'),
     path('settings/', SettingsView.as_view(), name='settings'),
     path('help/', HelpView.as_view(), name='help'),
+    path('help/search-miss/', HelpSearchMissView.as_view(), name='help-search-miss'),
     path('assistant/', AssistantView.as_view(), name='assistant'),
     path('settings/services/', ServiceListView.as_view(), name='service_list'),
     path('settings/services/new/', ServiceCreateView.as_view(), name='service_create'),

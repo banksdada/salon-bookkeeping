@@ -43,10 +43,11 @@ class HelpGuideSearchTests(TestCase):
         self.assertContains(response, 'find the right help quickly')
         self.assertContains(response, 'Search the help guide')
 
-    def test_help_search_script_sends_nothing_to_the_server(self):
+    def test_help_search_script_reports_only_searches_that_find_nothing(self):
         script = open('static/js/help_search.js', encoding='utf-8').read()
-        for forbidden in ('fetch(', 'XMLHttpRequest', 'sendBeacon', 'navigator.sendBeacon'):
-            self.assertNotIn(forbidden, script)
+        self.assertIn('csrfmiddlewaretoken', script)
+        self.assertIn('shownCards === 0', script)
+        self.assertNotIn('XMLHttpRequest', script)
 
     def test_help_guide_loads_the_search_script(self):
         response = self.client.get(reverse('frontend:help'))

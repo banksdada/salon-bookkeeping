@@ -18,9 +18,10 @@
             <ol>
                 <li>Type a word into the search box below, such as invoice, trial or calendar.</li>
                 <li>Only the sections that match your word are shown. Clear the box to see everything again.</li>
-                <li>The search runs on this page only. Nothing you type is sent or saved.</li>
+                <li>If a search finds nothing, the words you typed are saved with no link to your account, and deleted after 30 days. This helps us improve the guide.</li>
             </ol>
-            <input type="search" id="help-search" class="form-control" placeholder="Search the help guide" aria-label="Search the help guide">
+            {% csrf_token %}
+            <input type="search" id="help-search" class="form-control" placeholder="Search the help guide" aria-label="Search the help guide" data-url="{% url 'frontend:help-search-miss' %}">
             <p id="help-no-matches" class="d-none mt-3 mb-0">No help sections match. Try a shorter word.</p>
         </div></div>
     </section>
