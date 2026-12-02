@@ -24,3 +24,14 @@ class NavigationLookTests(TestCase):
     def test_stylesheet_gives_phone_buttons_a_44px_tap_target(self):
         css = Path(settings.BASE_DIR, 'static', 'css', 'app.css').read_text()
         self.assertIn('min-height: 44px', css)
+
+
+class FormLookTests(TestCase):
+    def setUp(self):
+        self.css = Path(settings.BASE_DIR, 'static', 'css', 'app.css').read_text()
+
+    def test_forms_sit_in_one_card(self):
+        self.assertIn('.form-narrow form', self.css)
+
+    def test_inputs_are_large_enough_to_stop_phone_zoom(self):
+        self.assertIn('font-size: 16px', self.css)

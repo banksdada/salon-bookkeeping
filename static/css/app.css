@@ -561,3 +561,29 @@ body > div:first-of-type { flex: 1 0 auto; }
 .day-tint-4 { background: #EFF6EC; border-left-color: #6E9F5B; }
 .day-tint-5 { background: #EEF3FA; border-left-color: #4B7BB5; }
 .day-tint-6 { background: #FDF1EA; border-left-color: #E07B4F; }
+
+/* Forms: one card per form, larger fields, full-width save on phones */
+.form-narrow form {
+  background: #fff;
+  border: 1px solid var(--bbu-hairline);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 1px 2px hsl(var(--bbu-shadow-color) / 0.06);
+}
+
+.form-narrow form p { margin-bottom: 1rem; }
+.form-narrow form label { font-weight: 600; margin-bottom: 0.3rem; }
+
+.form-narrow form input:not([type=checkbox]):not([type=radio]),
+.form-narrow form select,
+.form-narrow form textarea {
+  font-size: 16px;
+  min-height: 44px;
+  width: 100%;
+}
+
+@media (max-width: 767.98px) {
+  .form-narrow form > .btn-primary {
+    width: 100%;
+  }
+}
