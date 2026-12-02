@@ -27,3 +27,27 @@ class HelpGuideCoversNewFeaturesTests(TestCase):
     def test_help_guide_explains_failed_payments(self):
         response = self.client.get(reverse('frontend:help'))
         self.assertContains(response, 'what happens if a card payment fails')
+
+
+class HelpGuideSearchTests(TestCase):
+    def setUp(self):
+        _, self.user = make_account()
+        self.client.force_login(self.user)
+
+    def test_help_guide_has_a_search_box(self):
+        response = self.client.get(reverse('frontend:help'))
+        self.assertContains(response, 'id="help-search"')
+
+    def test_help_guide_explains_how_to_search(self):
+        response = self.client.get(reverse('frontend:help'))
+        self.assertContains(response, 'find the right help quickly')
+        self.assertContains(response, 'Search the help guide')
+
+    def test_help_search_script_sends_nothing_to_the_server(self):
+        script = open('static/js/help_search.js', encoding='utf-8').read()
+        for forbidden in ('fetch(', 'XMLHttpRequest', 'sendBeacon', 'navigator.sendBeacon'):
+            self.assertNotIn(forbidden, script)
+
+    def test_help_guide_loads_the_search_script(self):
+        response = self.client.get(reverse('frontend:help'))
+        self.assertContains(response, 'js/help_search.js')
