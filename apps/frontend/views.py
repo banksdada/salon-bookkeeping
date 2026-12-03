@@ -52,6 +52,16 @@ class HelpView(LoginRequiredMixin, TemplateView):
     template_name = 'authenticated/help.html'
 
 
+class HelpSearchMissView(LoginRequiredMixin, View):
+    """Records a help search that found nothing. Stores the words only, never who searched."""
+    http_method_names = ['post']
+
+    def post(self, request, *args, **kwargs):
+        from apps.frontend.help_search_log import record_miss
+        record_miss(request.POST.get('q', ''))
+        return HttpResponse(status=204)
+
+
 class DashboardView(TenantMixin, TemplateView):
     template_name = 'authenticated/dashboard.html'
 

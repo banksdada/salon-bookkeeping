@@ -11,6 +11,21 @@
         </div>
     </header>
 
+    <section class="mb-4" id="help-search-section">
+        <h2 class="h4">Search the help guide</h2>
+        <div class="card mb-3"><div class="card-body">
+            <h3 class="h5">As a salon owner, I want to find the right help quickly, so that I don't have to read the whole guide.</h3>
+            <ol>
+                <li>Type a word into the search box below, such as invoice, trial or calendar.</li>
+                <li>Only the sections that match your word are shown. Clear the box to see everything again.</li>
+                <li>If a search finds nothing, the words you typed are saved with no link to your account, and deleted after 30 days. This helps us improve the guide.</li>
+            </ol>
+            {% csrf_token %}
+            <input type="search" id="help-search" class="form-control" placeholder="Search the help guide" aria-label="Search the help guide" data-url="{% url 'frontend:help-search-miss' %}">
+            <p id="help-no-matches" class="d-none mt-3 mb-0">No help sections match. Try a shorter word.</p>
+        </div></div>
+    </section>
+
     <section class="mb-4">
         <h2 class="h4">Getting started</h2>
         <div class="card mb-3"><div class="card-body">
@@ -306,4 +321,5 @@
         </div></div>
     </section>
 </div>
+<script src="{% static 'js/help_search.js' %}"></script>
 {% endblock %}

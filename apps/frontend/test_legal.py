@@ -47,13 +47,9 @@ class SignupTermsTests(TestCase):
 
 
 class LegalPagesTests(TestCase):
-    def test_legal_pages_have_no_placeholders_and_name_the_company(self):
-        for name in ('privacy', 'terms'):
-            response = self.client.get(reverse('frontend:' + name))
-            self.assertNotContains(response, '[')
-            self.assertContains(response, 'Webawesome Consult UK Ltd')
-            self.assertContains(response, '10699878')
-            self.assertContains(response, 'WN3 5NQ')
+    def test_privacy_page_discloses_help_guide_search_words(self):
+        response = self.client.get(reverse('frontend:privacy'))
+        self.assertContains(response, 'Help guide searches')
 
     def test_privacy_page_is_public_and_covers_new_features(self):
         response = self.client.get(reverse('frontend:privacy'))

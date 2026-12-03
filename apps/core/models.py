@@ -53,3 +53,12 @@ class Profile(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.tenant.name}"
+
+
+class HelpSearchMiss(models.Model):
+    """Words typed into the help guide search that matched nothing.
+
+    Deliberately has no link to a user or salon: it is used only to find gaps in the guide.
+    """
+    query = models.CharField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
