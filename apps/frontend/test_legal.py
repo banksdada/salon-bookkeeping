@@ -50,16 +50,19 @@ class LegalPagesTests(TestCase):
     def test_privacy_page_is_public_and_covers_new_features(self):
         response = self.client.get(reverse('frontend:privacy'))
         self.assertEqual(response.status_code, 200)
-        for heading in ('Voice assistant', 'Client names', 'Stripe', 'Your rights',
-                        'Speech-to-text and AI providers'):
+        for heading in ('Stripe', 'Your rights'):
             self.assertContains(response, heading)
+        for removed in ('Voice assistant', 'Client names', 'Speech-to-text and AI providers',
+                        'Assistant activity log', 'AI provider'):
+            self.assertNotContains(response, removed)
 
     def test_terms_page_is_public_and_covers_key_terms(self):
         response = self.client.get(reverse('frontend:terms'))
         self.assertEqual(response.status_code, 200)
-        for heading in ('Your account', 'Free trial', 'Assistant drafts', 'Not tax advice',
+        for heading in ('Your account', 'Free trial', 'Not tax advice',
                         'Ending your account', 'Governing law'):
             self.assertContains(response, heading)
+        self.assertNotContains(response, 'Assistant drafts')
 
 
 class LegalLinksTests(TestCase):
