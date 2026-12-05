@@ -1,0 +1,11 @@
+{% load static %}
+{% if gtm_container_id %}
+<div id="consent-banner" class="consent-banner" role="dialog" aria-label="Cookie choice" hidden>
+    <p class="mb-2">We would like to use analytics cookies to count visits and see which pages help. We only do this if you say yes. See our <a href="{% url 'frontend:privacy' %}">Privacy Policy</a>.</p>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-primary" id="consent-accept">Accept</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="consent-decline">Decline</button>
+    </div>
+</div>
+<script src="{% static 'js/consent.js' %}" data-gtm-id="{{ gtm_container_id }}"></script>
+{% endif %}

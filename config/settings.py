@@ -83,6 +83,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.payments.context_processors.access_status",
+                "apps.frontend.context_processors.analytics",
             ],
         },
     },
@@ -240,3 +241,8 @@ LOGGING = {
 
 # Encrypts salons' calendar feed links. Generate with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 CALENDAR_ENCRYPTION_KEY = os.getenv("CALENDAR_ENCRYPTION_KEY", "").strip()
+
+
+# Google Tag Manager container ID (e.g. GTM-XXXXXXX). Leave empty to turn tracking off.
+# The container only loads after a visitor clicks Accept on the cookie banner.
+GTM_CONTAINER_ID = os.getenv("GTM_CONTAINER_ID", "").strip()

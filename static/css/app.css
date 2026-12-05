@@ -587,3 +587,7 @@ body > div:first-of-type { flex: 1 0 auto; }
     width: 100%;
   }
 }
+
+/* Cookie choice banner. */
+.consent-banner { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; max-width: 34rem; z-index: 1080; background: #fff; border: 1px solid #ddd; border-radius: .5rem; padding: 1rem; box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.15); font-size: .9rem; }
+.consent-banner[hidden] { display: none; }

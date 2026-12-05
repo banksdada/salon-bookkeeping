@@ -52,3 +52,11 @@ class HelpGuideSearchTests(TestCase):
     def test_help_guide_loads_the_search_script(self):
         response = self.client.get(reverse('frontend:help'))
         self.assertContains(response, 'js/help_search.js')
+
+
+class HelpGuideCookieChoiceTests(TestCase):
+    def test_help_guide_explains_cookie_choice(self):
+        _, user = make_account()
+        self.client.force_login(user)
+        response = self.client.get(reverse('frontend:help'))
+        self.assertContains(response, 'Cookie choice')
