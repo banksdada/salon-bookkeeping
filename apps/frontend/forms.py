@@ -62,6 +62,10 @@ class SignupForm(forms.Form):
         email = self.cleaned_data['email']
         if User.objects.filter(username=email).exists():
             raise forms.ValidationError('An account with this email already exists.')
+        from apps.core.mail_guard import domain_deliverable
+
+        if not domain_deliverable(email):
+            raise forms.ValidationError('That email domain does not appear to accept email.')
         return email
 
     def clean(self):

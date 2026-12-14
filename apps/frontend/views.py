@@ -11,6 +11,8 @@ from uuid import uuid4
 import stripe
 from django.shortcuts import redirect
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import LoginView
+from django.core.cache import cache
 from django.utils import timezone
 from django.views.generic import TemplateView, ListView, CreateView, UpdateView, FormView
 from django.http import HttpResponse, HttpResponseForbidden
@@ -307,3 +309,42 @@ class DataExportView(LoginRequiredMixin, View):
         response = HttpResponse(export_zip(request.user.profile.tenant), content_type='application/zip')
         response['Content-Disposition'] = 'attachment; filename="beauty-booked-up-export.zip"'
         return response
+
+
+class ThrottledLoginView(LoginView):
+    """Login with a failed-attempt lockout (global_test.md #3).
+
+    5 failures for the same username+IP within 15 minutes locks further
+    attempts until the window expires. Counters live in the cache
+    (Redis in production per settings.CACHES). A successful login
+    clears the counter.
+    """
+
+    MAX_FAILURES = 5
+    WINDOW_SECONDS = 15 * 60
+
+    def _key(self):
+        username = (self.request.POST.get("username") or "").strip().lower()
+        ip = self.request.META.get("REMOTE_ADDR", "")
+        return f"login-failures:{username}|{ip}"
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.method == "POST" and cache.get(self._key(), 0) >= self.MAX_FAILURES:
+            from django.contrib.auth.forms import AuthenticationForm
+
+            form = AuthenticationForm(request, data=request.POST)
+            form.add_error(
+                None,
+                "Too many failed attempts. Please try again in a few minutes.",
+            )
+            return self.render_to_response(self.get_context_data(form=form))
+        return super().dispatch(request, *args, **kwargs)
+
+    def form_invalid(self, form):
+        key = self._key()
+        cache.set(key, cache.get(key, 0) + 1, timeout=self.WINDOW_SECONDS)
+        return super().form_invalid(form)
+
+    def form_valid(self, form):
+        cache.delete(self._key())
+        return super().form_valid(form)

@@ -31,6 +31,23 @@ email_confirmation_token_generator = EmailConfirmationTokenGenerator()
 
 
 def send_confirmation_email(request, user):
+    # Per-email 10-min cooldown + global daily mail cap (global_test.md
+    # #1): when limited, log and skip silently — the caller still shows
+    # the check-your-email page either way.
+    from django.core.cache import cache
+
+    from apps.core.mail_guard import DailyMailCap
+
+    cooldown_key = f"confirm-mail-cooldown:{user.pk}"
+    if cache.get(cooldown_key):
+        logger.warning(
+            "[ALERT] Confirmation email suppressed by cooldown for user %s", user.pk
+        )
+        return
+    if not DailyMailCap.allow():
+        return
+    cache.set(cooldown_key, 1, timeout=600)
+
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = email_confirmation_token_generator.make_token(user)
     link = request.build_absolute_uri(
