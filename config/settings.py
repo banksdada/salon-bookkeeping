@@ -6,6 +6,28 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-dev-key-for-testing-only")
 
+# APP_ENV=production turns on the hard guards below (secure cookies/HSTS,
+# DEBUG and SECRET_KEY assertions). Coolify/local dev leave it unset.
+APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
+IS_PRODUCTION = APP_ENV == "production"
+
+# Admin URL prefix, read from env so it is not discoverable from source
+# alone (global_test.md #3). Default keeps existing /admin/ links working.
+ADMIN_PATH = os.getenv("ADMIN_PATH", "admin").strip("/") or "admin"
+
+# Maintenance mode (global_test.md #8): off | readonly | down, from env.
+# Staff (is_staff) always pass; see apps.core.middleware.MaintenanceMode.
+MAINTENANCE_MODE = os.getenv("MAINTENANCE_MODE", "off").strip().lower()
+
+# Daily outbound-mail hard-stop (global_test.md #1). 0 = no cap.
+MAIL_DAILY_CAP = int(os.getenv("MAIL_DAILY_CAP", "500"))
+# Reject sign-up/contact addresses whose domain has no MX/A (set false
+# only for offline dev; tests bypass via pytest detection in the helper).
+EMAIL_DELIVERABLE_CHECK = os.getenv("EMAIL_DELIVERABLE_CHECK", "true").strip().lower() in ("true", "1", "yes")
+
+# AI assistant daily cap per user (global_test.md #1). 0 = no cap.
+ASSISTANT_DAILY_CAP_PER_USER = int(os.getenv("ASSISTANT_DAILY_CAP_PER_USER", "200"))
+
 # Sign-up is invite-only. Comma-separated codes from the environment; with
 # none set, nobody can create an account through the sign-up form.
 ASSISTANT_PROVIDER = os.getenv("ASSISTANT_PROVIDER", "standin").strip()
@@ -19,7 +41,12 @@ SIGNUP_INVITE_CODES = [c.strip() for c in os.getenv("SIGNUP_INVITE_CODES", "").s
 # Open sign-up by default. Set SIGNUP_INVITE_REQUIRED=true to ask for a code.
 SIGNUP_INVITE_REQUIRED = os.getenv("SIGNUP_INVITE_REQUIRED", "false").strip().lower() in ("true", "1", "yes")
 
-DEBUG = os.getenv("DEBUG", "True") == "True"
+DEBUG = os.getenv("DEBUG", "False") == "True"
+
+if IS_PRODUCTION and DEBUG:
+    raise RuntimeError("DEBUG must be false when APP_ENV=production (global_test.md #2).")
+if IS_PRODUCTION and SECRET_KEY == "django-insecure-dev-key-for-testing-only":
+    raise RuntimeError("SECRET_KEY must be set from the environment when APP_ENV=production.")
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CSRF_TRUSTED_ORIGINS = [
@@ -59,6 +86,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "apps.core.middleware.MaintenanceMode",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -205,6 +233,33 @@ STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "whsec_")
 # Ids of the monthly £31.50 product and price in Stripe. These are not secret.
 STRIPE_PRODUCT_ID = os.getenv("STRIPE_PRODUCT_ID", "prod_not_set")
 STRIPE_PRICE_ID = os.getenv("STRIPE_PRICE_ID", "price_not_set")
+
+# Production security settings (behind Coolify/Traefik, HTTPS terminated
+# at the proxy — see SECURE_PROXY_SSL_HEADER above).
+if IS_PRODUCTION:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = "SAMEORIGIN"
+
+# Sentry (global_test.md #5): initialised only when SENTRY_DSN is set;
+# server errors are already logged to the console (Coolify) regardless.
+SENTRY_DSN = os.getenv("SENTRY_DSN", "").strip()
+if SENTRY_DSN:
+    try:
+        import sentry_sdk
+
+        sentry_sdk.init(
+            dsn=SENTRY_DSN,
+            environment=APP_ENV,
+            traces_sample_rate=0.0,
+            send_default_pii=False,
+        )
+    except ImportError:  # pragma: no cover - dependency in requirements.txt
+        pass
 
 # Django Authentication
 LOGIN_URL = "login"

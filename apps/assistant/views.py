@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured
 from django.urls import reverse
 from django.utils import timezone
@@ -32,6 +34,22 @@ class AssistantView(LoginRequiredMixin, WriteRequiresAccessMixin, FormView):
     def form_valid(self, form):
         user = self.request.user
         tenant = user.profile.tenant
+
+        # Daily AI cap per user (global_test.md #1): refuse kindly and
+        # make no provider call once today's allowance is used up.
+        cap = getattr(settings, "ASSISTANT_DAILY_CAP_PER_USER", 200)
+        if cap and cap > 0:
+            today = timezone.now().date().isoformat()
+            cap_key = f"assistant:daily:{user.pk}:{today}"
+            used = cache.get(cap_key, 0) + 1
+            if used > cap:
+                context = self.get_context_data(form=form, unavailable=True)
+                context["question"] = (
+                    "You've reached today's AI assistant limit. Please add "
+                    "this using the normal forms, or try again tomorrow."
+                )
+                return self.render_to_response(context)
+            cache.set(cap_key, used, timeout=60 * 60 * 26)
         categories = list(HMRCCategory.objects.filter(tenant=tenant)
                           .order_by('name').values_list('name', flat=True))
         client_names = list(Client.objects.filter(tenant=tenant).values_list('name', flat=True))
